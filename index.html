@@ -1049,7 +1049,7 @@ function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;clearTimeout
    +`<div class="wft">${H.length&&!open?'Tap for hour by hour · ':''}<a href="#details" data-go="${d.iso}">看当天行程 ›</a></div></div>`}).join('')};
  drawWx();
  const any=Object.keys(W).length;
- $('wxsrc').textContent=any?`Updated ${D.weather.updated||''}`:'Typical late December';
+ $('wxsrc').textContent=any?`Updated ${D.weather.updated||''}${D.weather.src?' · '+D.weather.src:''}`:'Typical late December';
  $('wxft').textContent=any?'Hour-by-hour forecasts are published about 2–3 days ahead; the daily update at 11:34 fills them in. Tap a day to open or close its hours.':'Typical values (about) until forecasts cover your dates, roughly 10 days ahead; then the daily update fills them in. Pack warm layers.';
  const goDay=iso=>{cur=iso;store.set('kx-day',cur);chips();day();location.hash='details';setTimeout(()=>$('chips').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'}),50)};
  $('wx').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goDay(g.dataset.go);return}
