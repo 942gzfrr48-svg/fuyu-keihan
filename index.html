@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kyoto &amp; Osaka trip</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -86,13 +87,11 @@ ol.tl.stamps li{padding-bottom:6px}
 #toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ind);color:#fff;font-weight:800;padding:10px 18px;border-radius:99px}
 
 
-/* ---- Installed app (home screen): fill the whole screen, compact tab bar ---- */
-@media (display-mode: standalone){
- html,body{height:auto}
- body{position:fixed;inset:0;height:auto;width:100%}
- nav.bot{padding-top:4px;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
- nav.bot a,nav.bot button{min-height:52px}
-}
+/* ---- Full-screen layout (fixes the gap under the tab bar in the installed iPhone app) ---- */
+html,body{height:auto}
+body{position:fixed;inset:0;width:100%;height:auto}
+html.standalone nav.bot{padding-top:4px;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+html.standalone nav.bot a,html.standalone nav.bot button{min-height:52px}
 /* ---- Install hint (phone app) ---- */
 .ihint{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--ind);color:#fff;box-shadow:0 10px 30px rgba(20,24,60,.35);max-width:560px;margin:0 auto}
 .ihint[hidden]{display:none}
@@ -391,12 +390,6 @@ ul.tips li::before{content:"💡";position:absolute;left:12px;top:10px}
 .dnav button.r{justify-content:flex-end;text-align:right}
 .dnav button span{display:grid}.dnav small{font-size:12px;color:var(--mute);font-weight:700}
 @media(max-width:380px){.ts{grid-template-columns:44px 36px minmax(0,1fr)}.tdot{width:36px;height:36px;font-size:16px}ol.tline::before{left:61px}}
-/* ---- Home cover ---- */
-.hcover{position:relative;display:block;width:100%;margin:0 0 14px;padding:0;border:0;border-radius:22px;overflow:hidden;background:#dfe8f4;aspect-ratio:10/9;cursor:zoom-in;transition:aspect-ratio .35s ease;box-shadow:0 6px 20px rgba(37,48,107,.14)}
-.hcover.live{aspect-ratio:2/1}
-.hcover.full{aspect-ratio:1/1;cursor:zoom-out}
-.hcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-@media (prefers-reduced-motion:reduce){.hcover{transition:none}}
 /* ---- Home intro ---- */
 .hintro{margin:0 0 22px}
 .hlead{font-size:17px;line-height:1.55;margin:4px 0 14px}
@@ -1005,9 +998,8 @@ function home(){const t=todayIso;const first=D.days[0].iso,last=D.days[D.days.le
    return `<li class="hjd c-${c}${x.iso===t?' now':''}${x.iso<t&&live?' past':''}"><a href="#details" data-jd="${x.iso}"><span class="hn">${k+1}</span><span class="hb"><small>${esc(x.date)} · ${c}${x.iso===t?' · 今天':''}${x.wxplan?' · <span class="wxb">☔ plan</span>':''}</small><b>${esc(m?m[1]:x.title)}</b>${m?`<i lang="zh-Hans">${esc(m[2])}</i>`:''}</span><span class="hw">${w?wxE(w.desc)+'<br>'+esc(w.hi)+'°':''}</span></a></li>`}).join('')}</ol></div>`;
  const tiles=[['#vch','🎫','Check-in','Hotel vouchers'],['#food','🍜','美食','Food by day'],['#lists','🛍️','To buy','Donki & souvenirs'],['#spots','⛩️','景点','Sights · 打卡'],['#konbini','🏪','便利店','Konbini picks'],['#travel','✈️','Travel','Flights & hotels'],['#celebrate','🎆','Celebrate','NYE & birthday']];
  const quick=`<div class="hsec"><div class="hsh"><h3>Explore</h3></div><div class="htiles">${tiles.map(x=>`<a href="${x[0]}"${x[0]==='#vch'?' data-vchpick="1"':''}><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></a>`).join('')}</div></div>`;
- const cover=`<button type="button" class="hcover${live?' live':''}" aria-label="Trip cover photo, tap to see it in full" aria-pressed="false"><img src="cover.jpg" alt="Illustrated selfie of the two of us in winter coats and scarves, with a 京都 lantern, snow-capped Mt Fuji and a red pagoda behind" decoding="async"></button>`;
- $('today').innerHTML=cover+(live?today:intro)+journey+quick;
- const cv=$('today').querySelector('.hcover');cv.onclick=()=>{const f=cv.classList.toggle('full');cv.setAttribute('aria-pressed',f)};
+
+ $('today').innerHTML=(live?today:intro)+journey+quick;
 }
 {const wx=document.querySelector('#v-home .wx');if(wx&&!wx.querySelector('.wxmore')){const b=document.createElement('button');b.type='button';b.className='wxmore';b.textContent='Show all 9 days ▾';wx.insertBefore(b,$('wxft'));b.addEventListener('click',()=>{const on=wx.classList.toggle('all');b.textContent=on?'Show fewer ▴':'Show all 9 days ▾'})}}
 const goPlanDay=iso=>{cur=iso;store.set('kx-day',cur);try{chips();day()}catch(e){}};

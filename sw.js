@@ -1,7 +1,7 @@
 /* 冬日京阪 offline cache. Bump VERSION when images or icons change; the plan itself (index.html) is always fetched fresh when online. */
-const VERSION = 'kx-v1';
+const VERSION = 'kx-v2';
 const RUNTIME = 'kx-runtime';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'cover.jpg', 'hero.jpg', 'hero-s.jpg',
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'hero.jpg', 'hero-s.jpg',
   'icon-192.png', 'icon-512.png', 'icon-180.png', 'favicon.png', 'share.jpg'];
 
 self.addEventListener('install', e => {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
 
   if (isPage) {
     // Fresh plan when online (the weather updates daily), saved copy when offline.
-    e.respondWith(timeout(5000, fetch(req)).then(res => {
+    e.respondWith(timeout(5000, fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put('index.html', copy));
       return res;
