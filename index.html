@@ -732,6 +732,23 @@ const saveStamp=()=>store.set('kx-stamp',[...STAMP]);
 
 /* ---- Plan A / Plan B days (kept outside D so the daily sync leaves them alone) ---- */
 const PLANB={
+ '2026-12-25':{a:'Arashiyama + Kinkaku-ji',b:'Rain day · all under cover',title:'Covered Kyoto & Golden Pavilion 锦市场与金阁寺',why:'For heavy rain (forecast 06:00–15:00, heaviest 09:00–12:00): skip the Arashiyama walk and stay under the roofs of Shijo’s market, arcades and department stores until it dries up, then see Kinkaku-ji in the dry late afternoon. Less walking after the overnight flight.',
+  summary:'Land at KIX · Nishiki Market 锦市场 · Shijo covered arcades & department stores · Kinkaku-ji 金阁寺 after the rain · oden dinner',
+  steps:["Land KIX 06:55","Haruka to Kyoto (~10:00)","10:30 bag drop at the hotel",
+   "11:00 JR Sagano 1 stop → Subway Karasuma Line 2 stops to Shijo (underground most of the way)",
+   "11:30 Nishiki Market 锦市场: snack lunch under the roof (eat at the stall, not while walking)",
+   "13:00 Teramachi & Shinkyogoku covered arcades → Takashimaya & Daimaru (warm and dry; tax-free counters)",
+   "15:15 Kinkaku-ji 金阁寺 once the rain stops: City Bus 12 or 59 from Shijo-Kawaramachi (~40 min), short visit (if tired, skip it and walk Pontochō 先斗町 & the Kamo River at dusk instead)",
+   "17:00 check in (or after dinner; check-in runs until midnight)",
+   "19:00 dinner kelp oden (or こま井亭 sukiyaki; if tired, つじや Tsujiya oden & yakitori near the hotel)."],
+  legs:[["KIX","Kyoto Station","JR Limited Express Haruka (direct)","~75–80 min","Land 06:55; a Haruka around 08:00 is realistic after immigration."],
+   ["Kyoto Station","Hotel (Umekoji-Kyotonishi)","JR Sagano Line, 1 stop (platforms 31–33, far west end)","~3 min + 1 min walk","Bag drop."],
+   ["Hotel","Shijo 四条 → Nishiki Market 锦市场","JR Sagano 1 stop to Kyoto → Subway Karasuma Line 2 stops to Shijo → Exit 16, ~3 min walk","~20 min","Underground most of the way."],
+   ["Nishiki Market 锦市场","Teramachi / Shinkyogoku arcades → Takashimaya & Daimaru","Walk east under the arcade roofs","~5 min",""],
+   ["Shijo-Kawaramachi","Kinkaku-ji 金阁寺","City Bus 12 or 59","~40 min","Only once the rain has stopped (~15:00)."],
+   ["Kinkaku-ji 金阁寺","Hotel","City Bus 205 to Shichijo-Omiya, short walk","~40 min","Check in."],
+   ["Hotel","kelp (Shijo)","JR 1 stop to Kyoto → Subway Karasuma Line 2 stops to Shijo (Exit 5) → 2 min walk","~15 min",""],
+   ["Dinner","Hotel","Same route in reverse (Karasuma → JR Sagano 1 stop)","~15 min","Check the last JR Sagano train if you stay out late."]]},
  '2026-12-27':{a:'Dawn Inari + Uji 宇治',b:'Sleep in · Uji first',title:'Matcha Town & Torii 宇治与千本鸟居',why:'Uji stays. Sleep in instead of the freezing dawn start (about 0–1°C), do Uji first, then only the lower part of Fushimi Inari (main shrine + Senbon Torii, no mountain climb), and finish warm and under cover at Kyoto Station. Good if it snows or you are tired.',
   summary:'Byōdō-in 平等院 · matcha lunch in Uji 宇治 · Fushimi Inari 伏见稻荷 (Senbon Torii only) · Kyoto Station shopping · paitan ramen',
   steps:["08:30 sleep in; breakfast at the hotel's FamilyMart (1F) or Komeda's at Kyoto Stn",
