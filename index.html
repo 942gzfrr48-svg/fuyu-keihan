@@ -758,7 +758,7 @@ const LINES={
  N:{n:'Nagahori Tsurumi-ryokuchi 长堀鹤见绿地线',c:'#A9CC51',t:'N'},
  KK:{n:'Kyoto Subway Karasuma 乌丸线',c:'#2E9F4A',t:'K'},KT:{n:'Kyoto Subway Tozai 东西线',c:'#E5462E',t:'T'},
  JRS:{n:'JR Sagano 嵯峨野线',c:'#2B5BA8',t:'JR'},JRA:{n:'JR Kyoto / Kobe Line 京都・神户线',c:'#2B5BA8',t:'JR'},JRN:{n:'JR Nara 奈良线',c:'#2B5BA8',t:'JR'},JRH:{n:'JR Haruka / Kansai Airport 关空特急',c:'#2B5BA8',t:'JR'},JRL:{n:'JR Osaka Loop 大阪环状线',c:'#2B5BA8',t:'JR'},
- KH:{n:'Keihan 京阪',c:'#4D5B6A',t:'KH'},HK:{n:'Hankyu 阪急',c:'#7A1F2B',t:'HK'},EZ:{n:'Eizan 叡山电车',c:'#4D5B6A',t:'EZ'},NK:{n:'Nankai 南海',c:'#4D5B6A',t:'NK'},
+ KH:{n:'Keihan 京阪',c:'#4D5B6A',t:'KH'},HK:{n:'Hankyu 阪急',c:'#7A1F2B',t:'HK'},EZ:{n:'Eizan 叡山电车',c:'#4D5B6A',t:'EZ'},RD:{n:'Randen 岚电',c:'#6B3FA0',t:'RD'},NK:{n:'Nankai 南海',c:'#4D5B6A',t:'NK'},
  BUS:{n:'Bus 巴士',c:'#B7791F',t:'🚌'},WALK:{n:'Walk 步行',c:'#8A90A6',t:'🚶'}};
 const lnB=k=>{const l=LINES[k];return l?`<span class="ln" style="--lc:${l.c}"><i>${l.t}</i>${esc(l.n)}</span>`:''};
 const LNRX=[[/Midosuji/i,'M'],[/Tanimachi Line/i,'T'],[/Yotsubashi Line/i,'Y'],[/Chuo Line/i,'C'],[/Sennichimae Line/i,'S'],[/Sakaisuji Line/i,'K'],[/Nagahori|Tsurumi/i,'N'],[/Karasuma Line|Kyoto (?:Municipal )?Subway/i,'KK'],[/Tozai/i,'KT'],[/Sagano/i,'JRS'],[/Special Rapid|新快速|JR Kobe|JR Kyoto Line|JR Rapid|快速/i,'JRA'],[/JR Nara|Nara Line/i,'JRN'],[/Haruka|Airport Express/i,'JRH'],[/Loop Line|Osaka Loop/i,'JRL'],[/Keihan/i,'KH'],[/Hankyu/i,'HK'],[/Eizan|Kurama Line/i,'EZ'],[/Randen/i,'RD'],[/Nankai/i,'NK'],[/\bbus\b|Bus \d/i,'BUS']];
