@@ -676,6 +676,43 @@ ul.buy .x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44
  <div class="pills" id="spcity" role="group" aria-label="City"></div>
  <div id="splist"></div>
 </section>
+<style>
+/* 打卡回顾 Memories */
+.memstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+.memstat button{border:0;border-radius:16px;padding:12px 8px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;gap:2px;justify-items:center;min-height:84px;font:inherit}
+.memstat button b{font-size:28px;font-weight:900;line-height:1.1}
+.memstat button span{font-size:13px;color:var(--mute);font-weight:700}
+.memstat button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red)}
+.memd{margin:18px 0 6px}
+.memd h3{font-size:18px;font-weight:900;margin:0}
+.memd small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.meml{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.memi{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--c,var(--card));border-radius:16px;padding:12px 14px}
+.memi .mic{font-size:26px;line-height:1.1;width:30px;text-align:center}
+.memi b{font-size:16px;line-height:1.3}
+.memi .mz{color:var(--mute);font-size:14px;margin-left:4px}
+.memi .mm{font-size:13px;color:var(--mute);margin-top:2px}
+.memi .mph{grid-column:1/-1;margin:2px 0 2px}
+.memi .mph img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px}
+.memi .mrow{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.memi input{flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.memi a{flex:none;font-size:13.5px;font-weight:800;min-height:40px;padding:0 12px;border-radius:99px;border:2px solid var(--ind);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.memempty{background:var(--card);border-radius:16px;padding:18px;color:var(--mute);line-height:1.5}
+.memact{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.memact button{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--ind);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+#memtxt{width:100%;min-height:200px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.mxg a.mxwide{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.mxg a.mxwide svg{grid-row:span 2;margin:0}
+</style>
+<section id="v-mem" hidden style="margin-top:36px">
+ <h2 style="font-size:30px;font-weight:900;margin-bottom:4px">打卡回顾 Memories</h2>
+ <p style="color:var(--mute);margin:0">Everything you 打卡 in Plan, Spots and Food, and everything ticked 已买 in To buy, by day with the time you checked in. Add a one-line note to remember it by.</p>
+ <div class="memstat" id="memstat"></div>
+ <div id="memlist"></div>
+ <div class="memact"><button type="button" id="memshare">📤 导出 / 分享</button><button type="button" id="memcopy" style="background:var(--card);color:var(--ink)">📋 复制文字</button></div>
+ <p style="color:var(--mute);font-size:13px;margin:8px 0 0">Saved in this phone's browser only. Export a copy after the trip so you keep it.</p>
+ <textarea id="memtxt" hidden readonly aria-label="打卡回顾 text"></textarea>
+</section>
 <section id="v-bday" hidden>
  <div class="bd" id="bd"></div>
  <div class="note" id="bdday"></div>
@@ -702,6 +739,7 @@ ul.buy .x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44
  <div class="mxgrab" aria-hidden="true"></div>
  <h2>更多 More</h2>
  <div class="mxg">
+  <a href="#memories" class="mxwide" style="--c:light-dark(#fbe9f1,#331d28)"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 4.5 7.3 4.5c2 0 3.4 1.1 4.7 2.7 1.3-1.6 2.7-2.7 4.7-2.7 3.3 0 5.7 3.3 4.3 7-2 5-9 9.5-9 9.5Z"/></svg><b>打卡回顾 Memories</b><small>All your check-ins: places, food, shopping</small></a>
   <a href="#spots" style="--c:var(--kyo)"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M3 10h18M9 21v-6h6v6"/></svg><b>景点 Spots</b><small>By day · 打卡</small></a>
   <a href="#konbini" style="--c:var(--osa)"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M5 13v7h14v-7M10 20v-4h4v4"/></svg><b>便利店 Konbini</b><small>What to eat &amp; buy</small></a>
   <a href="#travel" style="--c:var(--kob)"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-2-3-7 2-6-5-2 1 4 6-5 2-2-2-1 1 2 4Z"/></svg><b>Travel</b><small>Flights, hotels &amp; routes</small></a>
@@ -1292,7 +1330,7 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
 
 // spots: every sightseeing stop in the plan, stamped (打卡) in this browser only
 {const SP=[["⛩️", "Kinkaku-ji", "金阁寺", "Kyoto", "2026-12-25", "寺社", "The gold pavilion over its pond; skip it if the first day is too tiring. Best on a sunny day for the reflection (#33).", "Kinkaku-ji Kyoto"], ["🎋", "Arashiyama", "岚山", "Kyoto", "2026-12-25", "景色", "Bamboo grove and Togetsukyo Bridge; JR Sagano Line goes straight back to the hotel. Keep the bamboo path clear when taking photos (#33). The main grove is packed (#44): see Adashino Nenbutsu-ji for a quiet bamboo path.", "Arashiyama Bamboo Grove"], ["🗿", "Adashino Nenbutsu-ji", "化野念仏寺", "Kyoto", "2026-12-25", "寺社", "~8,000 stone Buddhas and a quiet bamboo path, ~15–20 min walk north of the main grove; #44 calls it the crowd-free alternative. ¥500; last entry 15:30 in Dec.", "Adashino Nenbutsuji"], ["⛩️", "Kiyomizu-dera", "清水寺", "Kyoto", "2026-12-26", "寺社", "Wooden stage over the hill; walk up in kimono, about 10 min uphill from the bus. Late afternoon is calmer; don't crowd the gate for photos (#33).", "Kiyomizu-dera"], ["🏮", "Sannenzaka & Ninenzaka", "三年坂 · 二年坂", "Kyoto", "2026-12-26", "街区", "Old stone slopes of shops and cafés, downhill from Kiyomizu-dera. Best photos early or late; souvenirs are pricey here (#33).", "Sannenzaka Kyoto"], ["🗼", "Hokan-ji (Yasaka Pagoda)", "法观寺 · 八坂塔", "Kyoto", "2026-12-26", "寺社", "The five-storey pagoda in every Kyoto photo.", "Hokanji Yasaka Pagoda"], ["⛩️", "Yasaka Shrine", "八坂神社", "Kyoto", "2026-12-26", "寺社", "Vermilion gate at the end of Shijo-dori.", "Yasaka Shrine Kyoto"], ["🌳", "Maruyama Park", "圆山公园", "Kyoto", "2026-12-26", "景色", "Park behind Yasaka Shrine, next to Chion-in.", "Maruyama Park Kyoto"], ["🏮", "Gion", "祇园", "Kyoto", "2026-12-26", "街区", "Hanamikoji and Shirakawa lanes; lovely at dusk. Return the kimono here.", "Gion Hanamikoji"], ["⛩️", "Fushimi Inari Taisha", "伏见稻荷大社", "Kyoto", "2026-12-27", "寺社", "Thousands of torii gates; go early (before 8:00 per #33), the gate is right outside JR Inari.", "Fushimi Inari Taisha"], ["🏯", "Byōdō-in", "平等院", "Uji", "2026-12-27", "寺社", "The Phoenix Hall on the ¥10 coin; ~10 min walk from JR Uji.", "Byodoin Uji"], ["🌉", "Uji Shrine & Uji Bridge", "宇治神社 · 宇治桥", "Uji", "2026-12-27", "寺社", "Riverside shrine and old bridge between the matcha shops.", "Uji Bridge"], ["⛩️", "Kifune Shrine", "贵船神社", "Kyoto", "2026-12-28", "寺社", "Lantern-lined stone steps in the mountains; ~1 h 15 min each way. Buy omamori at the shrine (#33).", "Kifune Shrine"], ["👗", "Orange Street", "橘子街 · 立花通り", "Osaka", "2026-12-28", "街区", "Vintage and select shops in Minami-Horie, incl. PALSTOCK.", "Orange Street Horie Osaka"], ["🛍️", "Shinsaibashi-suji & PARCO", "心斋桥筋", "Osaka", "2026-12-28", "街区", "Covered shopping arcade down to Dotonbori.", "Shinsaibashi-suji"], ["🌃", "Dotonbori", "道顿堀", "Osaka", "2026-12-28", "街区", "Glico sign, neon and street food; Midosuji illumination until 31 Dec.", "Dotonbori Osaka"], ["🛍️", "LUCUA & @cosme OSAKA", "梅田 LUCUA", "Osaka", "2026-12-29", "街区", "Umeda shopping; check year-end hours.", "LUCUA Osaka"], ["🌆", "Umeda Sky Building", "梅田蓝天大厦", "Osaka", "2026-12-29", "景色", "Floating Garden night view; sunset ~16:55.", "Umeda Sky Building"], ["🌉", "Maiko Park & Akashi Kaikyo Bridge", "舞子公园 · 明石海峡大桥", "Kobe", "2026-12-30", "景色", "Take a JR Rapid (快速); Special Rapid skips Maiko.", "Akashi Kaikyo Bridge Maiko Park"], ["🛍️", "Motomachi & Otsunaka-dori", "元町 · 乙仲通", "Kobe", "2026-12-30", "街区", "Quiet back streets of indie select and vintage shops.", "Otsunaka-dori Kobe"], ["⚓", "Kobe Port & Meriken Park", "神户港 · 美利坚公园", "Kobe", "2026-12-30", "景色", "BE KOBE sign and Port Tower; also a night-view option.", "Meriken Park Kobe"], ["🏛️", "Former Foreign Settlement", "旧居留地", "Kobe", "2026-12-30", "街区", "Stone buildings, Daimaru Kobe and flagship stores; bring your passport for tax-free.", "Kobe Kyukyoryuchi"], ["🛍️", "Sannomiya Center Gai", "三宫", "Kobe", "2026-12-30", "街区", "Arcade, Kobe BAL and good wood vintage.", "Sannomiya Center Gai"], ["🏠", "Kitano-cho", "北野异人馆", "Kobe", "2026-12-30", "景色", "Old Western houses up a steep ~15 min walk; optional.", "Kitano Ijinkan Kobe"], ["⛩️", "Ikuta Shrine", "生田神社", "Kobe", "2026-12-30", "寺社", "Shrine in the middle of Sannomiya, on the way to dinner.", "Ikuta Shrine Kobe"], ["🌌", "Venus Bridge", "维纳斯桥", "Kobe", "2026-12-30", "景色", "Night view; City Bus 7 then ~20 min uphill, dark and steep.", "Venus Bridge Kobe"], ["🏯", "Osaka Castle Park", "大阪城公园", "Osaka", "2026-12-31", "景色", "Walk the moats and grounds (outside only).", "Osaka Castle Park"], ["🐟", "Kuromon Market", "黑门市场", "Osaka", "2026-12-31", "市场", "Market snacks; check year-end hours.", "Kuromon Market Osaka"], ["🗼", "Tsutenkaku & Shinsekai", "通天阁 · 新世界", "Osaka", "2026-12-31", "街区", "Retro neon streets and kushikatsu.", "Tsutenkaku Shinsekai"], ["🔔", "Kita-Mido temple bell", "北御堂", "Osaka", "2026-12-31", "寺社", "Ring the New Year's Eve bell; 12 min walk from Moxy.", "Kitamido Osaka"], ["⛩️", "Ōtori Taisha", "大鸟大社", "Osaka", "2027-01-01", "寺社", "First shrine visit of the year (初詣); very crowded 1–3 Jan.", "Otori Taisha Sakai"]];
- let done=new Set(store.get('kx-spot',[]));let sc=store.get('kx-spotcity','all');
+ window.__SP=SP;let done=new Set(store.get('kx-spot',[]));let sc=store.get('kx-spotcity','all');
  const dayOf=iso=>{const i=D.days.findIndex(d=>d.iso===iso);return i<0?'':`Day ${i+1} · ${D.days[i].date}`};
  const CC={Kyoto:'kyo',Uji:'kyo',Osaka:'osa',Kobe:'kob'};
  const draw=()=>{const C=[['all','全部'],['Kyoto','京都 Kyoto'],['Osaka','大阪 Osaka'],['Kobe','神户 Kobe']];
@@ -1304,6 +1342,77 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
  draw();
  $('spcity').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.c;store.set('kx-spotcity',sc);draw()});
  $('splist').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;done.has(k)?done.delete(k):done.add(k);store.set('kx-spot',[...done]);draw()});}
+
+
+// 打卡回顾: one log of every check-in (plan stops, spots, food, bought items), with the time, kept in this browser
+{const LOG_K='kx-memlog';let LOG=store.get('kx-memlog',{});
+ const TRIP=[D.days[0].iso,D.days[D.days.length-1].iso];
+ const tkDate=t=>{try{return new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Tokyo'})}catch(e){return ''}};
+ const tkTime=t=>{try{return new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+ const inTrip=iso=>iso&&iso>=TRIP[0]&&iso<=TRIP[1];
+ const CITYN={kyoto:'Kyoto',osaka:'Osaka',kobe:'Kobe'};
+ const KIND={place:['📍','地方'],food:['🍜','美食'],shop:['🛍️','购物']};
+ const allSteps=()=>{const M=new Map();for(const d of D.days){for(const st of d.steps)M.has(st)||M.set(st,d);const B=PLANB[d.iso];if(B)for(const st of (B.steps||[]))M.has(st)||M.set(st,d)}return M};
+ // what each check-in looks like, from the current plan data
+ function info(key){const src=key[0],k=key.slice(2);
+  if(src==='p'){const d=allSteps().get(k);const p=parseStep(k);if(/✈️|🚆|🏨|😴/.test(p.ic))return null;
+   const kind=/🍽️|☕|🍡/.test(p.ic)?'food':p.ic==='🛍️'?'shop':'place';const city=d?base(d):'';
+   return {k:kind,from:'Plan',ic:p.ic,n:p.title,z:p.sub,iso:d?d.iso:'',city,tm:p.tm,q:p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city}}
+  if(src==='s'){const x=(window.__SP||[]).find(s=>s[1]===k);if(!x)return {k:'place',from:'Spots',ic:'📍',n:k,iso:'',city:''};
+   return {k:'place',from:'Spots',ic:x[0],n:x[1],z:x[2],iso:x[4],city:x[3],q:x[7]}}
+  if(src==='f'){const f=allFood.find(f=>fk(f)===k);if(!f)return {k:'food',from:'Food',ic:'🍜',n:k.split('|')[1]||k,iso:'',city:''};
+   const r=rec(f);return {k:'food',from:'Food',ic:f.e||'🍜',n:f.n,z:f.w,iso:r.iso||'',city:CITYN[f.c],tm:r.tm||'',q:f.n.replace(/\s*\(.*?\)\s*/g,' ')+' '+CITYN[f.c],ph:'f:'+k}}
+  if(src==='b'){const x=SM[k];const b=(store.get('kx-buy',[])||[]).find(b=>b.id===k);
+   return {k:'shop',from:'To buy',ic:'🛍️',n:x?x[1]:(b?b.t:k),z:x?x[3]:(b&&b.w)||'',iso:'',city:'',ph:'b:'+k}}
+  return null}
+ // compare what is stamped now with the log: new ones get today's time, un-stamped ones leave the log
+ function sync(){const on=new Set();
+  for(const st of store.get('kx-stamp',[]))on.add('p:'+st);
+  for(const n of store.get('kx-spot',[]))on.add('s:'+n);
+  for(const k of store.get('kx-fdone',[]))on.add('f:'+k);
+  for(const b of (store.get('kx-buy',[])||[]))if(b&&b.got)on.add('b:'+b.id);
+  let ch=false;const now=Date.now();
+  for(const key of on){if(LOG[key])continue;const x=info(key);if(!x){continue}
+   const fresh=!sync.first;x.t=fresh?now:null;if(x.k==='shop'&&x.t)x.iso=inTrip(tkDate(x.t))?tkDate(x.t):'';LOG[key]=x;ch=true}
+  for(const key of Object.keys(LOG))if(!on.has(key)){delete LOG[key];ch=true}
+  sync.first=false;if(ch)store.set(LOG_K,LOG);return ch}
+ sync.first=!Object.keys(LOG).length; // check-ins made before this page existed have no time
+ sync();
+ let MF=store.get('kx-memf','all');
+ const dayOfIso=e=>{const a=e.t?tkDate(e.t):'';return inTrip(a)?a:(e.iso||'')};
+ const sortKey=e=>{if(e.t)return e.t;const m=(e.tm||'').match(/(\d{1,2}):(\d{2})/);return m?(+m[1]*60+ +m[2])*6e4:9e15};
+ const photo=e=>e.ph?(e.ph[0]==='f'?PH[e.ph.slice(2)]:BPH[e.ph.slice(2)]):null;
+ function rows(){return Object.entries(LOG).map(([key,e])=>({key,...e,day:dayOfIso(e)}))}
+ function memR(){sync();const R=rows();const cnt=k=>R.filter(e=>e.k===k).length;
+  $('memstat').innerHTML=[['all','🌸',R.length,'全部'],['place','📍',cnt('place'),'地方'],['food','🍜',cnt('food'),'美食'],['shop','🛍️',cnt('shop'),'购物']].slice(1).map(([k,i,n,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}"><b>${n}</b><span>${i} ${l}</span></button>`).join('');
+  const L=R.filter(e=>MF==='all'||e.k===MF);
+  if(!R.length){$('memlist').innerHTML='<div class="memempty">还没有打卡。在 <b>Plan</b>、<b>Spots</b> 或 <b>Food</b> 点 <b>打卡</b>，或在 <b>To buy</b> 勾选已买，就会按日期出现在这里，记下打卡时间。</div>';return}
+  const groups=[...D.days.map(d=>[d.iso,d]),['',null]];
+  let h=MF!=='all'?`<p style="margin:0 0 4px;color:var(--mute);font-size:14px">Showing ${KIND[MF][1]} only · <button type="button" data-mf="all" style="border:0;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0;font:inherit">show all</button></p>`:'';
+  for(const [iso,d] of groups){const G=L.filter(e=>(e.day||'')===iso).sort((a,b)=>sortKey(a)-sortKey(b));if(!G.length)continue;
+   const di=d?D.days.indexOf(d)+1:0;
+   h+=`<div class="memd"><h3>${d?`Day ${di} · ${esc(d.date)}`:'其他 Other'}</h3><small>${d?esc(d.title):'Bought before or after the trip, or no date'} · ${G.length}</small></div><ul class="meml">${G.map(e=>{const ph=photo(e);const cc=e.city==='Kobe'?'kob':(e.city==='Osaka'?'osa':(e.city?'kyo':''));
+    return `<li class="memi" style="${cc?`--c:var(--${cc})`:''}"><div class="mic" aria-hidden="true">${esc(e.ic||KIND[e.k][0])}</div><div><b>${esc(e.n)}</b>${e.z&&e.k!=='food'&&e.from!=='Plan'?`<span class="mz">${esc(e.z)}</span>`:''}<div class="mm">${esc([e.t?'🕒 '+tkTime(e.t):(e.tm?'Planned '+e.tm:''),KIND[e.k][1],e.city,'from '+e.from].filter(Boolean).join(' · '))}</div></div>${ph?`<div class="mph"><img src="${ph}" alt="${esc(e.n)}" loading="lazy"></div>`:''}<div class="mrow"><input type="text" data-mn="${esc(e.key)}" value="${esc(e.note||'')}" placeholder="写一句小记…" aria-label="Note for ${esc(e.n)}" maxlength="200">${e.q?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">🗺</a>`:''}</div></li>`}).join('')}</ul>`}
+  $('memlist').innerHTML=h||'<p class="empty">Nothing here yet.</p>'}
+ function text(){const R=rows();const c=k=>R.filter(e=>e.k===k).length;
+  let t=`冬日京阪 打卡回顾 · ${D.days[0].date} – ${D.days[D.days.length-1].date}\n📍 ${c('place')} 地方 · 🍜 ${c('food')} 美食 · 🛍️ ${c('shop')} 购物\n`;
+  for(const [iso,d] of [...D.days.map(d=>[d.iso,d]),['',null]]){const G=R.filter(e=>(e.day||'')===iso).sort((a,b)=>sortKey(a)-sortKey(b));if(!G.length)continue;
+   t+=`\n${d?`Day ${D.days.indexOf(d)+1} · ${d.date}`:'其他 Other'}\n`;
+   for(const e of G)t+=`${e.ic||KIND[e.k][0]} ${e.t?tkTime(e.t)+' ':''}${e.n}${e.city?' ('+e.city+')':''}${e.note?' — '+e.note:''}\n`}
+  return t}
+ const showTxt=t=>{const a=$('memtxt');a.hidden=false;a.value=t;a.focus();a.select()};
+ const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+ $('memshare').addEventListener('click',async()=>{const t=text();try{if(navigator.share){await navigator.share({title:'打卡回顾',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  if(await copy(t)){$('memshare').textContent='✓ 已复制';setTimeout(()=>$('memshare').textContent='📤 导出 / 分享',1600)}else showTxt(t)});
+ $('memcopy').addEventListener('click',async()=>{const t=text();if(await copy(t)){$('memcopy').textContent='✓ 已复制';setTimeout(()=>$('memcopy').textContent='📋 复制文字',1600)}else showTxt(t)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b||!b.closest('#v-mem'))return;MF=b.dataset.mf===MF&&MF!=='all'?'all':b.dataset.mf;store.set('kx-memf',MF);memR()});
+ $('memlist').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.mn;if(!k||!LOG[k])return;LOG[k].note=e.target.value.trim();store.set(LOG_K,LOG)});
+ // pick up every new 打卡 / 已买 right after the tap, so the time is right
+ const later=()=>setTimeout(()=>{if(sync()&&!$('v-mem').hidden)memR()},0);
+ document.addEventListener('click',later);document.addEventListener('change',later);
+ addEventListener('hashchange',()=>{if(location.hash==='#memories')memR()});
+ if(location.hash==='#memories')memR();
+ window.memR=memR}
 
 // interactive polish: petals when you 打卡, back-to-top button, light haptics
 {const burst=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<10;i++){const p=document.createElement('span');p.className='petal';p.textContent=i%3?'🌸':'❄️';const a=Math.random()*Math.PI*2,d=40+Math.random()*60;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-30)+'px');p.style.setProperty('--r',(Math.random()*360)+'deg');document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}};
@@ -1317,11 +1426,11 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
 {const ms=$('moresheet'),mt=$('moretab');const shut=()=>{try{ms.close()}catch(err){ms.removeAttribute('open')}};
  if(ms&&mt){mt.addEventListener('click',()=>{try{ms.showModal()}catch(err){ms.setAttribute('open','')}});
  ms.addEventListener('click',e=>{if(e.target===ms||e.target.closest('a,[data-close]'))shut()})}}
-const GROUPS={home:['home'],details:['days'],spots:['spots'],food:['food'],lists:['buy'],konbini:['kon'],travel:['trip'],celebrate:['bday','nye']};
+const GROUPS={home:['home'],details:['days'],spots:['spots'],food:['food'],lists:['buy'],konbini:['kon'],travel:['trip'],celebrate:['bday','nye'],memories:['mem']};
 const OLD={plan:'home',days:'details',todo:'lists',buy:'lists',trip:'travel',nye:'celebrate',bday:'celebrate'};
-const views=['home','days','spots','food','todo','buy','kon','trip','nye','bday'];
+const views=['home','days','spots','food','todo','buy','kon','trip','nye','bday','mem'];
 function route(){let h=location.hash.slice(1);h=OLD[h]||h;const g=GROUPS[h]?h:'home';document.body.dataset.view=g;for(const x of views)$('v-'+x).hidden=!GROUPS[g].includes(x);for(const a of $('tabs').children){if(a.getAttribute('href')==='#'+g)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- const more=['spots','konbini','travel','celebrate'].includes(g);if($('moretab'))more?$('moretab').setAttribute('aria-current','page'):$('moretab').removeAttribute('aria-current');
+ const more=['spots','konbini','travel','celebrate','memories'].includes(g);if($('moretab'))more?$('moretab').setAttribute('aria-current','page'):$('moretab').removeAttribute('aria-current');
  for(const a of document.querySelectorAll('.mxg a'))a.getAttribute('href')==='#'+g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 $('buycats').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 addEventListener('hashchange',()=>{route();($('scroller')||window).scrollTo(0,0)});route();
