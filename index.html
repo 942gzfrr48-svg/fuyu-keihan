@@ -92,6 +92,26 @@ html,body{height:auto}
 body{position:fixed;inset:0;width:100%;height:auto}
 html.standalone nav.bot{padding-top:4px;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 html.standalone nav.bot a,html.standalone nav.bot button{min-height:52px}
+
+/* ---- Train line badges & nearest station ---- */
+.ln{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;line-height:1;padding:4px 8px 4px 4px;border-radius:999px;background:#fff;border:1.5px solid var(--lc);color:#1d2340;white-space:nowrap;vertical-align:middle}
+.ln i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:999px;background:var(--lc);color:#fff;font-size:12px;font-weight:900}
+.lnrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.trn{margin-top:12px;background:rgba(255,255,255,.72);border-radius:14px;padding:12px 12px 10px}
+.trn h4{margin:0 0 6px;font-size:16px}
+.trn .st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;margin:2px 0 8px}
+.trn .st b{margin-right:2px}
+.trn table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.trn td{padding:6px 4px;border-top:1px solid rgba(0,0,0,.08);vertical-align:top;overflow-wrap:anywhere}
+.trn .ln{white-space:normal}
+.trn td:first-child{width:42%;font-weight:700}
+.nstc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.nstc h3{margin:0 0 4px;font-size:17px}
+.nstc p{margin:4px 0;font-size:15px}
+.nstbtn{font:inherit;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ind);color:#fff;cursor:pointer;margin-top:6px}
+.nstres{margin-top:10px;font-size:15px}
+.nstres .lnrow{margin-top:6px}
+.lnkey{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 /* ---- Install hint (phone app) ---- */
 .ihint{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--ind);color:#fff;box-shadow:0 10px 30px rgba(20,24,60,.35);max-width:560px;margin:0 auto}
 .ihint[hidden]{display:none}
@@ -730,6 +750,68 @@ const AREAS={
  '2027-01-01':['honmachi','tennoji','namba'],
  '2027-01-02':['kix','tengachaya']};
 // hotel check-in vouchers (saved from the booking emails)
+
+/* ---- Train lines: colours, hotel stations, nearest station ---- */
+const LINES={
+ M:{n:'Midosuji 御堂筋线',c:'#E5171F',t:'M'},T:{n:'Tanimachi 谷町线',c:'#522886',t:'T'},Y:{n:'Yotsubashi 四つ橋线',c:'#0078BA',t:'Y'},
+ C:{n:'Chuo 中央线',c:'#019A66',t:'C'},S:{n:'Sennichimae 千日前线',c:'#E44D93',t:'S'},K:{n:'Sakaisuji 堺筋线',c:'#814721',t:'K'},
+ N:{n:'Nagahori Tsurumi-ryokuchi 长堀鹤见绿地线',c:'#A9CC51',t:'N'},
+ KK:{n:'Kyoto Subway Karasuma 乌丸线',c:'#2E9F4A',t:'K'},KT:{n:'Kyoto Subway Tozai 东西线',c:'#E5462E',t:'T'},
+ JRS:{n:'JR Sagano 嵯峨野线',c:'#2B5BA8',t:'JR'},JRA:{n:'JR Kyoto / Kobe Line 京都・神户线',c:'#2B5BA8',t:'JR'},JRN:{n:'JR Nara 奈良线',c:'#2B5BA8',t:'JR'},JRH:{n:'JR Haruka / Kansai Airport 关空特急',c:'#2B5BA8',t:'JR'},JRL:{n:'JR Osaka Loop 大阪环状线',c:'#2B5BA8',t:'JR'},
+ KH:{n:'Keihan 京阪',c:'#4D5B6A',t:'KH'},HK:{n:'Hankyu 阪急',c:'#7A1F2B',t:'HK'},EZ:{n:'Eizan 叡山电车',c:'#4D5B6A',t:'EZ'},NK:{n:'Nankai 南海',c:'#4D5B6A',t:'NK'},
+ BUS:{n:'Bus 巴士',c:'#B7791F',t:'🚌'},WALK:{n:'Walk 步行',c:'#8A90A6',t:'🚶'}};
+const lnB=k=>{const l=LINES[k];return l?`<span class="ln" style="--lc:${l.c}"><i>${l.t}</i>${esc(l.n)}</span>`:''};
+const LNRX=[[/Midosuji/i,'M'],[/Tanimachi Line/i,'T'],[/Yotsubashi Line/i,'Y'],[/Chuo Line/i,'C'],[/Sennichimae Line/i,'S'],[/Sakaisuji Line/i,'K'],[/Nagahori|Tsurumi/i,'N'],[/Karasuma Line|Kyoto (?:Municipal )?Subway/i,'KK'],[/Tozai/i,'KT'],[/Sagano/i,'JRS'],[/Special Rapid|新快速|JR Kobe|JR Kyoto Line|JR Rapid|快速/i,'JRA'],[/JR Nara|Nara Line/i,'JRN'],[/Haruka|Airport Express/i,'JRH'],[/Loop Line|Osaka Loop/i,'JRL'],[/Keihan/i,'KH'],[/Hankyu/i,'HK'],[/Eizan|Kurama Line/i,'EZ'],[/Randen/i,'RD'],[/Nankai/i,'NK'],[/\bbus\b|Bus \d/i,'BUS']];
+const lnFor=txt=>{const out=[];for(const[rx,k]of LNRX)if(rx.test(txt||'')&&!out.includes(k))out.push(k);if(!out.length&&/^\s*walk/i.test(txt||''))out.push('WALK');return out};
+const STN=[
+ ['JR Umekoji-Kyotonishi 梅小路京都西',34.9875,135.7425,['JRS'],'Kyoto hotel station'],['Kyoto Station 京都站',34.9858,135.7588,['JRA','JRS','JRN','KK'],''],
+ ['Shijo 四条 (Subway)',35.0039,135.7597,['KK'],''],['Karasuma Oike 乌丸御池',35.0108,135.7595,['KK','KT'],''],['Gion-Shijo 祇园四条',35.0034,135.7722,['KH'],''],
+ ['Kyoto-Kawaramachi 京都河原町',35.0037,135.7690,['HK'],''],['Kiyomizu-Gojo 清水五条',34.9955,135.7683,['KH'],''],['Saga-Arashiyama 嵯峨岚山',35.0181,135.6813,['JRS'],''],
+ ['Tofukuji 东福寺',34.9806,135.7697,['JRN','KH'],''],['Demachiyanagi 出町柳',35.0302,135.7728,['KH','EZ'],''],['Kibuneguchi 贵船口',35.0869,135.7648,['EZ'],''],
+ ['JR Inari 稻荷',34.9670,135.7708,['JRN'],''],['JR Uji 宇治',34.8895,135.8006,['JRN'],''],['Keihan Uji 京阪宇治',34.8937,135.8074,['KH'],''],
+ ['Honmachi 本町',34.6823,135.4984,['M','Y','C'],'Osaka hotel station (10 min walk)'],['Sakaisuji-Hommachi 堺筋本町',34.6822,135.5063,['K','C'],'Osaka hotel station (5 min walk)'],
+ ['Shinsaibashi 心斋桥',34.6752,135.5009,['M','N'],''],['Namba 难波',34.6664,135.5010,['M','Y','S'],''],['Nippombashi 日本桥',34.6676,135.5063,['K','S'],''],
+ ['Nagahoribashi 长堀桥',34.6745,135.5066,['K','N'],''],['Umeda 梅田',34.7024,135.4977,['M'],''],['JR Osaka 大阪站',34.7025,135.4959,['JRA','JRL'],''],
+ ['Yotsubashi 四桥',34.6736,135.4975,['Y'],''],['Tanimachi 4-chome 谷町四丁目',34.6829,135.5171,['T','C'],''],['Tanimachi 9-chome 谷町九丁目',34.6653,135.5169,['T','S'],''],
+ ['Ebisucho 惠美须町',34.6527,135.5057,['K'],''],['Shin-Osaka 新大阪',34.7334,135.5002,['M','JRA'],''],['Tennoji 天王寺',34.6465,135.5136,['M','T','JRL'],''],
+ ['Tengachaya 天下茶屋',34.6347,135.4976,['K','NK'],''],['JR Maiko 舞子',34.6336,135.0337,['JRA'],''],['JR Motomachi 元町',34.6896,135.1872,['JRA'],''],['Sannomiya 三宫',34.6946,135.1951,['JRA'],''],
+ ['Kansai Airport 关西机场',34.4329,135.2440,['JRH','NK'],'']];
+const TRAIN={
+ Kyoto:{st:[['JR Umekoji-Kyotonishi 梅小路京都西','1 min walk',['JRS']]],go:[
+  ['Kyoto Station 京都站','JRS 1 stop (~3 min)',['JRS']],
+  ['Arashiyama 岚山 (Saga-Arashiyama)','JRS direct, ~12 min, no change',['JRS']],
+  ['Shijo / Karasuma Oike (Nishiki, To., amam dacotan)','JRS 1 stop → Kyoto Stn → Karasuma Line 1–2 stops',['JRS','KK']],
+  ['Fushimi Inari / Uji','JRS 1 stop → Kyoto Stn → JR Nara Line',['JRS','JRN']],
+  ['Gion / Kiyomizu','JRS → Kyoto Stn → JR Nara 1 stop to Tofukuji → Keihan north (or City Bus 206 from Kyoto Stn)',['JRS','JRN','KH','BUS']],
+  ['Kifune 贵船','Kyoto Stn → JR Nara to Tofukuji → Keihan to Demachiyanagi → Eizan to Kibuneguchi → Bus 33',['JRN','KH','EZ','BUS']],
+  ['Kinkaku-ji 金阁寺','City Bus 205 from the Umekoji stop, direct',['BUS']]]},
+ Osaka:{st:[['Sakaisuji-Hommachi 堺筋本町','Exit 17, ~5 min walk',['K','C']],['Honmachi 本町','Exit 1/3, ~10 min walk',['M','Y','C']]],go:[
+  ['Shinsaibashi 心斋桥 (PARCO, Daimaru, LV)','Honmachi → M 1 stop',['M']],
+  ['Namba / Dotonbori 难波・道顿堀','Honmachi → M 2 stops (or K 2 stops to Nippombashi)',['M','K']],
+  ['Umeda 梅田 (LUCUA, Hankyu, Sky Building)','Honmachi → M 2 stops',['M']],
+  ['Shin-Osaka 新大阪','Honmachi → M 5 stops',['M']],
+  ['Kuromon Market 黑门市场','Sakaisuji-Hommachi → K 2 stops to Nippombashi',['K']],
+  ['Shinsekai / Tsutenkaku 新世界','Sakaisuji-Hommachi → K 3 stops to Ebisucho',['K']],
+  ['Osaka Castle 大阪城','Sakaisuji-Hommachi → C 1 stop to Tanimachi 4-chome',['C']],
+  ['Orange Street 橘子街 (Horie)','Honmachi → Y 1 stop to Yotsubashi',['Y']],
+  ['Kansai Airport 关西机场','Sakaisuji-Hommachi → K 5 stops to Tengachaya → Nankai airport train',['K','NK']],
+  ['Kobe 神户 (Sannomiya / Motomachi)','Honmachi → M 2 stops to Umeda → JR Kobe Line from Osaka Stn',['M','JRA']]]}};
+const trainBlock=city=>{const t=TRAIN[city];if(!t)return'';return `<div class="trn"><h4>🚇 Train lines from the hotel</h4>${t.st.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span>${s[2].map(lnB).join('')}</div>`).join('')}<table>${t.go.map(g=>`<tr><td>${esc(g[0])}</td><td>${esc(g[1].replace(/\b(JRS|JRN|KK|KH|M|K|C|Y)\b(?= \d| direct| north)/g,m=>LINES[m]?LINES[m].n.split(' ')[0]:m))}<div class="lnrow">${g[2].map(lnB).join('')}</div></td></tr>`).join('')}</table></div>`};
+const hav=(a,b,c,d)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const nstCard=()=>`<div class="nstc"><h3>📍 Where am I? Nearest station</h3><p>Finds the closest station on your trip and shows which coloured line to take. Osaka Metro signs use these colours and letters.</p><button type="button" class="nstbtn" id="nstgo">Find my nearest station</button><div class="nstres" id="nstres" aria-live="polite"></div><details style="margin-top:10px"><summary>Line colour key</summary><div class="lnkey">${['M','Y','C','K','T','S','N','KK','KT','JRA','KH','HK','EZ','NK'].map(lnB).join('')}</div></details></div>`;
+function findNearest(){const out=document.getElementById('nstres');if(!out)return;
+ if(!navigator.geolocation){out.textContent='This browser cannot share your location.';return}
+ out.textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;
+  const list=STN.map(s=>({s,d:hav(la,lo,s[1],s[2])})).sort((a,b)=>a.d-b.d);const n=list[0],n2=list[1];
+  const fmt=d=>d<1000?`${Math.round(d/10)*10} m`:`${(d/1000).toFixed(1)} km`;
+  const walk=d=>`~${Math.max(1,Math.round(d/80))} min walk`;
+  const maps=s=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s[1]+','+s[2])}&travelmode=walking`;
+  if(n.d>30000){out.innerHTML='You are not near any station on this trip yet. This works once you are in Kyoto, Osaka or Kobe.';return}
+  out.innerHTML=`<p><b>${esc(n.s[0])}</b> · ${fmt(n.d)} (${walk(n.d)})${n.s[4]?` · ${esc(n.s[4])}`:''}</p><div class="lnrow">${n.s[3].map(lnB).join('')}</div><p><a class="tmap" href="${maps(n.s)}" target="_blank" rel="noopener">🗺 Walk there</a></p>${n2&&n2.d<1500?`<p style="margin-top:8px">Also close: <b>${esc(n2.s[0])}</b> · ${fmt(n2.d)}</p><div class="lnrow">${n2.s[3].map(lnB).join('')}</div>`:''}<p style="font-size:13px;color:var(--mut,#667)">Distances are straight-line and approximate. Check the plan's 交通 tab for today's route.</p>`},
+  e=>{out.textContent=e&&e.code===1?'Location is blocked. Allow location for this app, or open the home-screen version (inside Claude, location may not be available).':'Could not get your location right now. Try again outside or with Wi-Fi on.'},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+document.addEventListener('click',e=>{if(e.target.closest('#nstgo'))findNearest()});
+
 const VCH={Kyoto:{img:'',name:'The Royal Park Hotel Kyoto Umekoji',conf:'',bk:'',inn:'Fri 25 Dec · from 15:00',out:'Mon 28 Dec · before 11:00',room:'Superior Twin Room · 2 single beds',guest:'',pay:'',meals:'Breakfast for 2 on 26, 27 & 28 Dec'},
  Osaka:{img:'',name:'Moxy Osaka Honmachi',conf:'',bk:'',inn:'Mon 28 Dec · from 15:00',out:'Sat 2 Jan · before 12:00',room:'Moxy Sleeper Twin Room · 2 single beds',guest:'',pay:'',meals:'No meals included · free cancellation until 27 Dec 23:59'}};
 let VCHC='Kyoto';
@@ -779,7 +861,7 @@ function day(){
   ${p.sub?`<div class="tsub">${esc(p.sub)}</div>`:''}
   ${p.extra.length===1&&p.extra[0].length<90?`<div class="tnote">${esc(p.extra[0])}</div>`:p.extra.length?`<details class="tmore"><summary>More options & tips (${p.extra.length})</summary><ul>${p.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
   ${/check.?in/i.test(p.title)&&VCH[city]?`<button type="button" class="tvch" data-vch="${city}">🎫 Show check-in voucher</button>`:''}${mapOk?`<a class="tmap" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">🗺 Map</a>`:''}</div></li>`}).join('');
- const legs=d.legs.map((l,i)=>`<li class="lg"><div class="lgh"><b>${esc(l[0])}</b><span class="lgarrow">→</span><b>${esc(l[1])}</b></div><div class="lghow"><span class="lgdur">${esc(l[3])}</span>${esc(l[2])}</div>${l[4]?`<div class="lgnote">${esc(l[4])}</div>`:''}</li>`).join('');
+ const legs=d.legs.map((l,i)=>`<li class="lg"><div class="lgh"><b>${esc(l[0])}</b><span class="lgarrow">→</span><b>${esc(l[1])}</b></div><div class="lghow"><span class="lgdur">${esc(l[3])}</span>${esc(l[2])}</div>${(()=>{const k=lnFor(l[2]);return k.length?`<div class="lnrow">${k.map(lnB).join('')}</div>`:''})()}${l[4]?`<div class="lgnote">${esc(l[4])}</div>`:''}</li>`).join('');
  const tips=(d.notes||'').split(/(?<=[.!?。])\s+(?=[A-Z0-9📍🎄🛍(])/).map(x=>x.trim()).filter(Boolean);
  const tabs=[['plan','🗓️','行程',d.steps.length],['food','🍜','美食',planned.length],['go','🚆','交通',d.legs.length],['tips','💡','提示',tips.length]];
  const panel=DTAB==='plan'?`<ol class="tline">${tl}</ol>`
@@ -949,7 +1031,7 @@ buyR();
 // trip
 const fdate=s=>isoDate(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 $('flights').innerHTML=D.flights.map(f=>`<div class="pass"><div class="ph"><span>${esc(f[1])} · ${esc(f[2])}</span><span>${esc(fdate(f[0]))}</span></div><div class="pb"><div><div class="code">${esc(f[3])}</div><p class="city">${esc(f[4])}${f[5]?' · '+esc(f[5]):''}</p><div class="time">${esc(f[6])}</div></div><div class="pl" aria-hidden="true">✈</div><div class="r"><div class="code">${esc(f[7])}</div><p class="city">${esc(f[8])}${f[9]?' · '+esc(f[9]):''}</p><div class="time">${esc(f[10])}</div></div></div></div>`).join('');
-$('hotels').innerHTML=D.hotels.map(h=>`<div class="hotel" style="background:var(--${h.city==='Kyoto'?'kyo':'osa'})"><span class="tag" style="background:var(--bg)">${esc(h.city)} · ${esc(h.nights)}</span><h3 style="margin-top:10px">${esc(h.name)}</h3><div style="font-size:15px">${esc(h.address)}</div><div style="font-size:15px;margin-top:4px"><b>Nearest:</b> ${esc(h.station)}</div>${VCH[h.city]?`<button type="button" class="tvch" data-vch="${esc(h.city)}">🎫 Check-in voucher · ${esc(VCH[h.city].conf)}</button>`:''}<ul>${h.access.map(a=>{const m=a.match(/^(Convenience store|Don Quijote):\s*(.*)$/);return m?`<li><b>${m[1]==='Don Quijote'?'Don Quijote 驚安の殿堂':'Convenience store 便利店'}:</b> ${esc(m[2])}</li>`:`<li>${esc(a)}</li>`}).join('')}</ul></div>`).join('');
+$('hotels').innerHTML=nstCard()+D.hotels.map(h=>`<div class="hotel" style="background:var(--${h.city==='Kyoto'?'kyo':'osa'})"><span class="tag" style="background:var(--bg)">${esc(h.city)} · ${esc(h.nights)}</span><h3 style="margin-top:10px">${esc(h.name)}</h3><div style="font-size:15px">${esc(h.address)}</div><div style="font-size:15px;margin-top:4px"><b>Nearest:</b> ${esc(h.station)}</div>${trainBlock(h.city)}${VCH[h.city]?`<button type="button" class="tvch" data-vch="${esc(h.city)}">🎫 Check-in voucher · ${esc(VCH[h.city].conf)}</button>`:''}<ul>${h.access.map(a=>{const m=a.match(/^(Convenience store|Don Quijote):\s*(.*)$/);return m?`<li><b>${m[1]==='Don Quijote'?'Don Quijote 驚安の殿堂':'Convenience store 便利店'}:</b> ${esc(m[2])}</li>`:`<li>${esc(a)}</li>`}).join('')}</ul></div>`).join('');
 $('watch').innerHTML=D.watch.map(w=>`<li>${esc(w)}</li>`).join('');
 
 // nye
