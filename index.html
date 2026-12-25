@@ -1383,13 +1383,13 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
 const stIc=p=>(ICONS.find(x=>x[0].test(String(p.title).toLowerCase()))||[0,'📍'])[1];
 const TRIPIC=/✈️|🚆|🏨|😴/;
 // a travel stop that ends at a sight ("JR Nara Line to Inari → Fushimi Inari") counts as that sight
-function stPlace(p){const ic=stIc(p);if(TRIPIC.test(ic)&&String(p.title).includes('→')){const r=String(p.title).split('→').pop().trim();const ic2=stIc({title:r});if(/⛩️|🌿|🌃|🛍️|🍽️|☕|🍡|👘/.test(ic2))return {title:r,ic:ic2,trip:false}}return {title:p.title,ic,trip:TRIPIC.test(ic)}}
-const LK_STOP=new Set(['temple','shrine','taisha','jinja','market','park','the','at','main','store','honten','bamboo','grove','lower','only','visit','walk','first']);
+function stPlace(p){if(/^\W*if (it is )?raining/i.test(String(p.title))&&p.sub){const t=String(p.sub).split(/\s+·\s+/)[0];return {title:t,ic:'🛍️',trip:false}}const ic=stIc(p);if(TRIPIC.test(ic)&&String(p.title).includes('→')){const r=String(p.title).split('→').pop().trim();const ic2=stIc({title:r});if(/⛩️|🌿|🌃|🛍️|🍽️|☕|🍡|👘/.test(ic2))return {title:r,ic:ic2,trip:false}}return {title:p.title,ic,trip:TRIPIC.test(ic)}}
+const LK_STOP=new Set(['temple','shrine','taisha','jinja','market','park','the','at','main','store','honten','bamboo','grove','lower','only','visit','walk','first','covered','arcade','arcades','shopping','and','then']);
 function lkOf(...names){const L=new Set(),C=new Set();
- for(const n0 of names){const n=String(n0||'').replace(/^~?\d{1,2}:\d{2}\s*/,'').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'').replace(/^(lunch|dinner|breakfast|brunch|tea|coffee|snack|cafe|café)\s+(at\s+)?/i,'').replace(/^walk(\s+\d+\s*min)?\s+to\s+/i,'');
-  const m=n.match(/^[^\u3000-\u9fff\uff00-\uffef(（·,，:：—–]+/);
-  // "Kobe Port & Meriken Park" gives one key per part, so either part finds its twin
-  if(m)for(const part of m[0].split(/\s*[&/+]\s*/)){const w=part.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);let k=w.filter(x=>!LK_STOP.has(x)).join('');if(k.length<5)k=w.join('');if(k.length>=5)L.add(k)}
+ for(const n0 of names){const n=String(n0||'').replace(/^~?\d{1,2}:\d{2}\s*/,'').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'').replace(/^if (it is )?raining[^:]*:\s*/i,'').replace(/^(lunch|dinner|breakfast|brunch|tea|coffee|snack|cafe|café)\s+(at\s+)?/i,'').replace(/^walk(\s+\d+\s*min)?\s+to\s+/i,'');
+  const m=n.match(/^[^\u3000-\u9fff\uff00-\uffef(（·:：—–]+/);
+  // "Kobe Port & Meriken Park", "A, B and C", "A → B" give one key per part, so any part finds its twin
+  if(m)for(const part of m[0].split(/\s*(?:[&/+,→]|\band\b)\s*/i)){const w=part.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);let k=w.filter(x=>!LK_STOP.has(x)).join('');if(k.length<5)k=w.join('');if(k.length>=5)L.add(k)}
   const c=n.match(/^[\u3400-\u9fff\u3040-\u30ff]{3,}/);if(c)C.add(c[0])}
  return {l:[...L].join(' '),c:[...C].join(' '),L,C}}
 const lkSame=(a,b)=>{for(const k of a.L)if(b.L.has(k))return true;for(const k of a.C)if(b.C.has(k))return true;return false};
@@ -1400,10 +1400,10 @@ function lkItems(){const R=[];
  return R}
 const lkHas=k=>k[0]==='p'?STAMP.has(k.slice(2)):k[0]==='s'?!!(window.__spDone&&window.__spDone.has(k.slice(2))):FD.has(k.slice(2));
 function lkSet(k,on){const v=k.slice(2),S=k[0]==='p'?STAMP:k[0]==='s'?window.__spDone:FD;if(!S)return;on?S.add(v):S.delete(v)}
-function linkStamp(src,on,iso){try{
- const items=lkItems();const me=items.find(x=>x.key===src&&(!iso||x.iso===iso))||items.find(x=>x.key===src);if(!me||me.trip||(!me.l&&!me.c))return;
+function linkStamp(src,on,iso,quiet){try{
+ const items=lkItems();const me=items.find(x=>x.key===src&&(!iso||x.iso===iso))||items.find(x=>x.key===src);if(!me||(!me.l&&!me.c))return;
  const t=STT[src]||Date.now();const hit=[];
- for(const x of items){if(x.key===src||x.trip)continue;if(x.key[0]==='p'&&src[0]==='p'&&(x.iso!==me.iso||x.ab==='AB'||me.ab==='AB'||x.ab===me.ab))continue;
+ for(const x of items){if(x.key===src)continue;if((x.trip||me.trip)&&!(x.key[0]==='p'&&src[0]==='p'))continue;if(x.key[0]==='p'&&src[0]==='p'&&(x.iso!==me.iso||x.ab==='AB'||me.ab==='AB'||x.ab===me.ab))continue;
   if((x.key[0]==='s'&&me.food)||(src[0]==='s'&&x.food))continue;/* a meal in Motomachi is not the Motomachi sight */
   if(!lkSame(me,x))continue;
   if(lkHas(x.key)===on)continue;lkSet(x.key,on);if(on)STT[x.key]=t;else delete STT[x.key];hit.push(x)}
@@ -1411,9 +1411,13 @@ function linkStamp(src,on,iso){try{
  store.set('kx-stt',STT);saveStamp();store.set('kx-fdone',[...FD]);if(window.__spDone)store.set('kx-spot',[...window.__spDone]);
  try{day()}catch(e){}try{home()}catch(e){}try{food()}catch(e){}try{window.__spDraw&&window.__spDraw()}catch(e){}
  const where=[...new Set(hit.map(x=>({p:'Plan',s:'Spots',f:'Food'})[x.key[0]]))].join(' · ');
- try{toast(on?`✓ 同步打卡 ${where}`:`已同步取消 ${where}`)}catch(e){}
+ if(!quiet)try{toast(on?`✓ 同步打卡 ${where}`:`已同步取消 ${where}`)}catch(e){}
 }catch(e){console.warn('linkStamp',e)}}
 
+setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
+ for(const st of [...STAMP]){const d=D.days.find(d=>d.steps.includes(st)||((PLANB[d.iso]&&PLANB[d.iso].steps)||[]).includes(st));linkStamp('p:'+st,true,d&&d.iso,true)}
+ for(const n of (window.__spDone?[...window.__spDone]:[]))linkStamp('s:'+n,true,null,true);
+ for(const k of [...FD])linkStamp('f:'+k,true,null,true)}catch(e){console.warn('catch-up',e)}},0);
 // 打卡回顾: one log of every check-in (plan stops, spots, food, bought items), with the time, kept in this browser
 {const LOG_K='kx-memlog';let LOG=store.get('kx-memlog',{});
  const TRIP=[D.days[0].iso,D.days[D.days.length-1].iso];
@@ -1427,7 +1431,7 @@ function linkStamp(src,on,iso){try{
  function info(key){const src=key[0],k=key.slice(2);
   if(src==='p'){const d=allSteps().get(k);const p=parseStep(k);
    const q=stPlace(p),ic=q.ic;const kind=q.trip?'trip':/🍽️|☕|🍡/.test(ic)?'food':ic==='🛍️'?'shop':'place';const city=d?base(d):'';
-   return {k:kind,from:'Plan',ic:p.ic,n:p.title,z:p.sub,iso:d?d.iso:'',city,tm:p.tm,q:kind==='trip'?'':p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city}}
+   return {k:kind,from:'Plan',ic:ic,n:p.title,z:p.sub,iso:d?d.iso:'',city,tm:p.tm,q:kind==='trip'?'':p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city}}
   if(src==='s'){const x=(window.__SP||[]).find(s=>s[1]===k);if(!x)return {k:'place',from:'Spots',ic:'📍',n:k,iso:'',city:''};
    return {k:'place',from:'Spots',ic:x[0],n:x[1],z:x[2],iso:x[4],city:x[3],q:x[7]}}
   if(src==='f'){const f=allFood.find(f=>fk(f)===k);if(!f)return {k:'food',from:'Food',ic:'🍜',n:k.split('|')[1]||k,iso:'',city:''};
@@ -1453,12 +1457,15 @@ function linkStamp(src,on,iso){try{
  const sortKey=e=>{if(e.t)return e.t;const m=(e.tm||'').match(/(\d{1,2}):(\d{2})/);return m?(+m[1]*60+ +m[2])*6e4:9e15};
  const photo=e=>e.ph?(e.ph[0]==='f'?PH[e.ph.slice(2)]:BPH[e.ph.slice(2)]):null;
  function rows(){const R=Object.entries(LOG).map(([key,e])=>({key,...e,day:dayOfIso(e)}));
-  // the same place stamped in Plan, Spots and Food shows once (Plan first, notes kept)
-  const pr=k=>({p:0,s:1,f:2,b:3})[k[0]]??4;R.sort((a,b)=>pr(a.key)-pr(b.key));const seen=new Map(),out=[];
-  for(const e of R){if(e.k==='shop'||e.k==='trip'){out.push(e);continue}let id='';try{const o=lkOf(e.n);id=o.l||o.c}catch(x){}
-   if(!id){out.push(e);continue}const k=id+'|'+e.day;const first=seen.get(k);if(first){if(!first.note&&e.note)first.note=e.note;continue}seen.set(k,e);out.push(e)}
+  // the same place stamped in Plan, Spots and Food (or in Plan A and B) shows once: Plan first, notes kept
+  const pr=k=>({p:0,s:1,f:2,b:3})[k[0]]??4;R.sort((a,b)=>pr(a.key)-pr(b.key));let IT={};try{for(const x of lkItems())IT[x.key]=x}catch(x){}
+  const kept=[],out=[];
+  for(const e of R){if(e.key[0]==='b'){out.push(e);continue}const it=IT[e.key]||(()=>{try{return lkOf(e.n)}catch(x){return null}})();
+   if(!it||(!it.L.size&&!it.C.size)){out.push(e);continue}
+   const twin=kept.find(k=>k.e.day===e.day&&((k.e.k==='trip')===(e.k==='trip'))&&([...it.L].some(x=>k.it.L.has(x))||[...it.C].some(x=>k.it.C.has(x))));
+   if(twin){if(!twin.e.note&&e.note)twin.e.note=e.note;continue}kept.push({e,it});out.push(e)}
   return out}
- function memR(){sync();const R=rows();const cnt=k=>R.filter(e=>e.k===k).length;
+ function memR(){sync();for(const k in LOG){try{const x=info(k);if(x){LOG[k].k=x.k;LOG[k].ic=x.ic}}catch(e){}}const R=rows();const cnt=k=>R.filter(e=>e.k===k).length;
   $('memstat').innerHTML=[['all','🌸',R.length,'全部'],['place','📍',cnt('place'),'地方'],['food','🍜',cnt('food'),'美食'],['shop','🛍️',cnt('shop'),'购物']].slice(1).map(([k,i,n,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}"><b>${n}</b><span>${i} ${l}</span></button>`).join('');
   const L=R.filter(e=>MF==='all'||e.k===MF);
   if(!R.length){$('memlist').innerHTML='<div class="memempty">还没有打卡。在 <b>Plan</b>、<b>Spots</b> 或 <b>Food</b> 点 <b>打卡</b>，或在 <b>To buy</b> 勾选已买，就会按日期出现在这里，记下打卡时间。</div>';return}
