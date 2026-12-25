@@ -1,5 +1,5 @@
 /* 冬日京阪 offline cache. Bump VERSION when images or icons change; the plan itself (index.html) is always fetched fresh when online. */
-const VERSION = 'kx-v2';
+const VERSION = 'kx-v3';
 const RUNTIME = 'kx-runtime';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'hero.jpg', 'hero-s.jpg',
   'icon-192.png', 'icon-512.png', 'icon-180.png', 'favicon.png', 'share.jpg'];
@@ -25,11 +25,13 @@ self.addEventListener('fetch', e => {
 
   if (isPage) {
     // Fresh plan when online (the weather updates daily), saved copy when offline.
-    e.respondWith(timeout(5000, fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
-      const copy = res.clone();
-      caches.open(VERSION).then(c => c.put('index.html', copy));
+    // A unique query skips GitHub's 10-minute CDN cache, so a plan change shows up at once.
+    const net = fetch(url.origin + url.pathname + '?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); }
       return res;
-    }).catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
+    });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(timeout(8000, net).catch(() => caches.match('index.html').then(r => r || caches.match('./')).then(r => r || net)));
     return;
   }
 
