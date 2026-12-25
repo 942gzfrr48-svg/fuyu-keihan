@@ -389,6 +389,7 @@ ol.tline::before{content:"";position:absolute;left:69px;top:10px;bottom:10px;wid
 .ts.on .th b{text-decoration:line-through;text-decoration-color:#e07aa0;opacity:.7}
 .tst{flex:none;font:inherit;font-size:12.5px;font-weight:800;min-height:32px;padding:0 10px;border-radius:99px;border:2px solid var(--ind);background:var(--bg);color:var(--ink);cursor:pointer}
 .tst[aria-pressed=true]{background:#9b3f78;border-color:#9b3f78;color:#fff}
+.stt{font-size:.85em;font-weight:700;opacity:.9;margin-left:5px;font-variant-numeric:tabular-nums}
 .tsub{font-size:14.5px;color:var(--mute);margin-top:3px;line-height:1.4}
 .tnote{font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}
 .tmore{margin-top:6px;font-size:14px}
@@ -759,6 +760,16 @@ const todayIso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate(
 const isoDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fdate0=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// 打卡 time for every stamp (plan stops, spots, food), kept in this browser; shown on the button and used by 打卡回顾
+const STT=(()=>{let m=store.get('kx-stt',null);if(m)return m;m={};const L=store.get('kx-memlog',{});for(const k in L)m[k]=L[k].t||0;
+ for(const st of store.get('kx-stamp',[]))if(!(('p:'+st) in m))m['p:'+st]=0;for(const n of store.get('kx-spot',[]))if(!(('s:'+n) in m))m['s:'+n]=0;for(const k of store.get('kx-fdone',[]))if(!(('f:'+k) in m))m['f:'+k]=0;
+ store.set('kx-stt',m);return m})();
+function stT(key,on){if(!on){if(key in STT){delete STT[key];store.set('kx-stt',STT)}return ''}
+ if(!(key in STT)){STT[key]=Date.now();store.set('kx-stt',STT)}const t=STT[key];if(!t)return '';
+ try{const z={timeZone:'Asia/Tokyo'};const day=new Date(t).toLocaleDateString('en-CA',z),now=new Date().toLocaleDateString('en-CA',z);
+  const hm=new Date(t).toLocaleTimeString('en-GB',{...z,hour:'2-digit',minute:'2-digit'});return day===now?hm:new Date(t).toLocaleDateString('en-GB',{...z,day:'numeric',month:'short'})+' '+hm}catch(e){return ''}}
+const stB=(key,on)=>{const t=stT(key,on);return on?`打卡 ✓${t?`<small class="stt">${t}</small>`:''}`:'打卡'};
 // your own stop order (kept in this browser): moves survive the daily sync; new stops from Notion slot back in
 const ORIG=D.days.map(d=>d.steps.slice());
 {const P=store.get('kx-plan',null);if(P){const all=new Set(ORIG.flat());const placed=new Set();
@@ -1025,7 +1036,7 @@ function day(){
  const tl=SS.map((st,i)=>{const p=parseStep(st),on=STAMP.has(st);const q=encodeURIComponent(p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city);
   const mapOk=!/✈️|🚆|🏨|😴/.test(p.ic);
   return `<li class="ts${on?' on':''}${i===nextI?' nx':''}"><div class="tt">${p.tm?esc(p.tm.replace('~','≈')):''}</div><div class="tdot" aria-hidden="true">${p.ic}</div>
-  <div class="tc"><div class="th"><b>${esc(p.title)}</b><button type="button" class="tst" data-st="${i}" aria-pressed="${on}" aria-label="${on?'Stamped':'Stamp'} ${esc(p.title)}">${on?'打卡 ✓':'打卡'}</button></div>
+  <div class="tc"><div class="th"><b>${esc(p.title)}</b><button type="button" class="tst" data-st="${i}" aria-pressed="${on}" aria-label="${on?'Stamped':'Stamp'} ${esc(p.title)}">${stB('p:'+st,on)}</button></div>
   ${p.sub?`<div class="tsub">${esc(p.sub)}</div>`:''}
   ${p.extra.length===1&&p.extra[0].length<90?`<div class="tnote">${esc(p.extra[0])}</div>`:p.extra.length?`<details class="tmore"><summary>More options & tips (${p.extra.length})</summary><ul>${p.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
   ${/check.?in/i.test(p.title)&&VCH[city]?`<button type="button" class="tvch" data-vch="${city}">🎫 Show check-in voucher</button>`:''}${mapOk?`<a class="tmap" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">🗺 Map</a>`:''}</div></li>`}).join('');
@@ -1135,7 +1146,7 @@ function food(){
  const q=$('q').value.trim().toLowerCase(),ox=$('onlyx').checked;
  const L=allFood.filter(f=>(city==='all'||f.c===city)&&(ftype==='all'||f.t===ftype)&&(ftype!=='meal'||fcuis==='all'||f.k===fcuis)&&(!ox||f.src.startsWith('#'))&&(!q||[f.n,f.f,f.w,f.s,tName[f.t],kName[f.k]||''].join(' ').toLowerCase().includes(q)));
  const names={kyoto:'Kyoto',osaka:'Osaka',kobe:'Kobe'};
- const card=f=>`<div class="fcard${FD.has(fk(f))?' on':''}${OPEN.has(fk(f))?' open':''}" style="--c:var(--${f.c==='kyoto'?'kyo':f.c==='osaka'?'osa':'kob'})">${PH[fk(f)]?`<div class="ph"><img src="${PH[fk(f)]}" alt="${esc(f.n)}" loading="lazy"><button type="button" data-del="${esc(fk(f))}">删除</button></div>`:''}<div class="top"><span class="em">${esc(f.e)}</span><div><b>${esc(f.n)}</b>${f.src.startsWith('#')?`<span class="src">XHS ${esc(f.src)}</span>`:''}<div class="cs">${esc((FBY==='date'&&rec(f).tm?rec(f).tm+' · ':'')+(f.s||''))}</div></div></div><div>${esc(f.f)}</div><span class="ctag">${esc(f.k?kName[f.k]:tName[f.t])}</span><div class="w">${esc(f.w)}</div>${recH(f)}<div class="acts"><label><input type="file" accept="image/*" data-k="${esc(fk(f))}">📷 ${PH[fk(f)]?'换照片':'加照片'}</label><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.n.replace(/\s*\(.*?\)\s*/g,' ')+' '+names[f.c])}" target="_blank" rel="noopener">🗺 地图看照片</a><button type="button" data-fd="${esc(fk(f))}" aria-pressed="${FD.has(fk(f))}">${FD.has(fk(f))?'打卡 ✓':'打卡'}</button></div></div>`;
+ const card=f=>`<div class="fcard${FD.has(fk(f))?' on':''}${OPEN.has(fk(f))?' open':''}" style="--c:var(--${f.c==='kyoto'?'kyo':f.c==='osaka'?'osa':'kob'})">${PH[fk(f)]?`<div class="ph"><img src="${PH[fk(f)]}" alt="${esc(f.n)}" loading="lazy"><button type="button" data-del="${esc(fk(f))}">删除</button></div>`:''}<div class="top"><span class="em">${esc(f.e)}</span><div><b>${esc(f.n)}</b>${f.src.startsWith('#')?`<span class="src">XHS ${esc(f.src)}</span>`:''}<div class="cs">${esc((FBY==='date'&&rec(f).tm?rec(f).tm+' · ':'')+(f.s||''))}</div></div></div><div>${esc(f.f)}</div><span class="ctag">${esc(f.k?kName[f.k]:tName[f.t])}</span><div class="w">${esc(f.w)}</div>${recH(f)}<div class="acts"><label><input type="file" accept="image/*" data-k="${esc(fk(f))}">📷 ${PH[fk(f)]?'换照片':'加照片'}</label><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.n.replace(/\s*\(.*?\)\s*/g,' ')+' '+names[f.c])}" target="_blank" rel="noopener">🗺 地图看照片</a><button type="button" data-fd="${esc(fk(f))}" aria-pressed="${FD.has(fk(f))}">${stB('f:'+fk(f),FD.has(fk(f)))}</button></div></div>`;
  let h=FBY==='date'?byDate(L,card):'';
  if(FBY!=='date')for(const c of ['kyoto','osaka','kobe']){const G=L.filter(f=>f.c===c);if(!G.length)continue;h+=`<div class="city">${names[c]} <span style="color:var(--mute);font-size:16px;font-weight:500">${G.length}</span></div><div class="fgrid">${G.map(card).join('')}</div>`}
  $('foodlist').innerHTML=h||'<p class="empty">Nothing matches. Try another word or city.</p>';$('foodlist').classList.toggle('compact',FCOMP);
@@ -1338,7 +1349,7 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
   $('spcity').innerHTML=C.map(([k,n])=>`<button data-c="${k}" aria-pressed="${sc===k}">${esc(n)}<small>${SP.filter(s=>k==='all'||(k==='Kyoto'?(s[3]==='Kyoto'||s[3]==='Uji'):s[3]===k)).length}</small></button>`).join('');
   const L=SP.filter(inC);const isos=[...new Set(L.map(s=>s[4]))];
   $('spcount').textContent=`${L.filter(s=>done.has(s[1])).length} of ${L.length} 打卡`;
-  $('splist').innerHTML=isos.map(iso=>`<h3 class="spd">${esc(dayOf(iso))}</h3><div class="spg">${L.filter(s=>s[4]===iso).map(s=>`<div class="spc${done.has(s[1])?' on':''}" style="--c:var(--${CC[s[3]]})"><div class="spe" aria-hidden="true">${s[0]}</div><div class="spb"><b>${esc(s[1])}</b><span class="zh" lang="zh-Hans">${esc(s[2])}</span><span class="spt">${esc(s[5])} · ${esc(s[3])}</span><p>${esc(s[6])}</p><div class="spa"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[7])}" target="_blank" rel="noopener">🗺 地图</a><button type="button" data-s="${esc(s[1])}" aria-pressed="${done.has(s[1])}">${done.has(s[1])?'打卡 ✓':'打卡'}</button></div></div></div>`).join('')}</div>`).join('')};
+  $('splist').innerHTML=isos.map(iso=>`<h3 class="spd">${esc(dayOf(iso))}</h3><div class="spg">${L.filter(s=>s[4]===iso).map(s=>`<div class="spc${done.has(s[1])?' on':''}" style="--c:var(--${CC[s[3]]})"><div class="spe" aria-hidden="true">${s[0]}</div><div class="spb"><b>${esc(s[1])}</b><span class="zh" lang="zh-Hans">${esc(s[2])}</span><span class="spt">${esc(s[5])} · ${esc(s[3])}</span><p>${esc(s[6])}</p><div class="spa"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[7])}" target="_blank" rel="noopener">🗺 地图</a><button type="button" data-s="${esc(s[1])}" aria-pressed="${done.has(s[1])}">${stB('s:'+s[1],done.has(s[1]))}</button></div></div></div>`).join('')}</div>`).join('')};
  draw();
  $('spcity').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.c;store.set('kx-spotcity',sc);draw()});
  $('splist').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;done.has(k)?done.delete(k):done.add(k);store.set('kx-spot',[...done]);draw()});}
@@ -1351,13 +1362,13 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
  const tkTime=t=>{try{return new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
  const inTrip=iso=>iso&&iso>=TRIP[0]&&iso<=TRIP[1];
  const CITYN={kyoto:'Kyoto',osaka:'Osaka',kobe:'Kobe'};
- const KIND={place:['📍','地方'],food:['🍜','美食'],shop:['🛍️','购物']};
+ const KIND={place:['📍','地方'],food:['🍜','美食'],shop:['🛍️','购物'],trip:['🚆','行程']};
  const allSteps=()=>{const M=new Map();for(const d of D.days){for(const st of d.steps)M.has(st)||M.set(st,d);const B=PLANB[d.iso];if(B)for(const st of (B.steps||[]))M.has(st)||M.set(st,d)}return M};
  // what each check-in looks like, from the current plan data
  function info(key){const src=key[0],k=key.slice(2);
-  if(src==='p'){const d=allSteps().get(k);const p=parseStep(k);if(/✈️|🚆|🏨|😴/.test(p.ic))return null;
-   const kind=/🍽️|☕|🍡/.test(p.ic)?'food':p.ic==='🛍️'?'shop':'place';const city=d?base(d):'';
-   return {k:kind,from:'Plan',ic:p.ic,n:p.title,z:p.sub,iso:d?d.iso:'',city,tm:p.tm,q:p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city}}
+  if(src==='p'){const d=allSteps().get(k);const p=parseStep(k);
+   const kind=/✈️|🚆|🏨|😴/.test(p.ic)?'trip':/🍽️|☕|🍡/.test(p.ic)?'food':p.ic==='🛍️'?'shop':'place';const city=d?base(d):'';
+   return {k:kind,from:'Plan',ic:p.ic,n:p.title,z:p.sub,iso:d?d.iso:'',city,tm:p.tm,q:kind==='trip'?'':p.title.replace(/^(lunch|dinner|breakfast|brunch)\s+/i,'')+' '+city}}
   if(src==='s'){const x=(window.__SP||[]).find(s=>s[1]===k);if(!x)return {k:'place',from:'Spots',ic:'📍',n:k,iso:'',city:''};
    return {k:'place',from:'Spots',ic:x[0],n:x[1],z:x[2],iso:x[4],city:x[3],q:x[7]}}
   if(src==='f'){const f=allFood.find(f=>fk(f)===k);if(!f)return {k:'food',from:'Food',ic:'🍜',n:k.split('|')[1]||k,iso:'',city:''};
@@ -1373,7 +1384,7 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
   for(const b of (store.get('kx-buy',[])||[]))if(b&&b.got)on.add('b:'+b.id);
   let ch=false;const now=Date.now();
   for(const key of on){if(LOG[key])continue;const x=info(key);if(!x){continue}
-   const fresh=!sync.first;x.t=fresh?now:null;if(x.k==='shop'&&x.t)x.iso=inTrip(tkDate(x.t))?tkDate(x.t):'';LOG[key]=x;ch=true}
+   const fresh=!sync.first;x.t=(key in STT)?(STT[key]||null):(fresh?now:null);if(x.k==='shop'&&x.t)x.iso=inTrip(tkDate(x.t))?tkDate(x.t):'';LOG[key]=x;ch=true}
   for(const key of Object.keys(LOG))if(!on.has(key)){delete LOG[key];ch=true}
   sync.first=false;if(ch)store.set(LOG_K,LOG);return ch}
  sync.first=!Object.keys(LOG).length; // check-ins made before this page existed have no time
@@ -1395,10 +1406,10 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
     return `<li class="memi" style="${cc?`--c:var(--${cc})`:''}"><div class="mic" aria-hidden="true">${esc(e.ic||KIND[e.k][0])}</div><div><b>${esc(e.n)}</b>${e.z&&e.k!=='food'&&e.from!=='Plan'?`<span class="mz">${esc(e.z)}</span>`:''}<div class="mm">${esc([e.t?'🕒 '+tkTime(e.t):(e.tm?'Planned '+e.tm:''),KIND[e.k][1],e.city,'from '+e.from].filter(Boolean).join(' · '))}</div></div>${ph?`<div class="mph"><img src="${ph}" alt="${esc(e.n)}" loading="lazy"></div>`:''}<div class="mrow"><input type="text" data-mn="${esc(e.key)}" value="${esc(e.note||'')}" placeholder="写一句小记…" aria-label="Note for ${esc(e.n)}" maxlength="200">${e.q?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">🗺</a>`:''}</div></li>`}).join('')}</ul>`}
   $('memlist').innerHTML=h||'<p class="empty">Nothing here yet.</p>'}
  function text(){const R=rows();const c=k=>R.filter(e=>e.k===k).length;
-  let t=`冬日京阪 打卡回顾 · ${D.days[0].date} – ${D.days[D.days.length-1].date}\n📍 ${c('place')} 地方 · 🍜 ${c('food')} 美食 · 🛍️ ${c('shop')} 购物\n`;
+  let t=`冬日京阪 打卡回顾 · ${D.days[0].date} – ${D.days[D.days.length-1].date}\n📍 ${c('place')} 地方 · 🍜 ${c('food')} 美食 · 🛍️ ${c('shop')} 购物 · 🚆 ${c('trip')} 行程\n(时间 = 打卡时间，日本时间；≈ = 计划时间)\n`;
   for(const [iso,d] of [...D.days.map(d=>[d.iso,d]),['',null]]){const G=R.filter(e=>(e.day||'')===iso).sort((a,b)=>sortKey(a)-sortKey(b));if(!G.length)continue;
    t+=`\n${d?`Day ${D.days.indexOf(d)+1} · ${d.date}`:'其他 Other'}\n`;
-   for(const e of G)t+=`${e.ic||KIND[e.k][0]} ${e.t?tkTime(e.t)+' ':''}${e.n}${e.city?' ('+e.city+')':''}${e.note?' — '+e.note:''}\n`}
+   for(const e of G)t+=`${e.t?tkTime(e.t):(e.tm?'≈'+e.tm.replace('~',''):'--:--')}  ${e.ic||KIND[e.k][0]} ${e.n.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'')}${e.city?' ('+e.city+')':''}${e.note?' — '+e.note:''}\n`}
   return t}
  const showTxt=t=>{const a=$('memtxt');a.hidden=false;a.value=t;a.focus();a.select()};
  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
