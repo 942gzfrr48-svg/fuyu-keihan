@@ -553,6 +553,20 @@ ul.todo input:checked+span{text-decoration:line-through;color:var(--mute)}
 <style>
 .flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:28px}
 .pass{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.pass{position:relative}
+.pass .pchip{display:inline-block;margin:12px 14px 0;padding:4px 10px;border-radius:99px;background:var(--red);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
+.pass .pchip.air{background:var(--ind)}
+.pass.pnext{box-shadow:0 0 0 2px var(--red)}
+.pass.done{background:light-dark(#f4f2ef,#22201f);border-style:dashed}
+.pass.done .ph{background:light-dark(#8b8f9e,#4a4d59)}
+.pass.done .code{color:var(--mute)}
+.pass.done .time{color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
+.pass.done .pl{opacity:.25}
+.pstamp{position:absolute;left:50%;top:calc(50% + 18px);transform:translate(-50%,-50%) rotate(-10deg);display:grid;justify-items:center;gap:1px;padding:5px 12px 6px;border:3px double light-dark(#b8322a,#ff7a6e);border-radius:12px;color:light-dark(#b8322a,#ff7a6e);background:light-dark(rgba(255,250,246,.82),rgba(34,32,31,.82));pointer-events:none;animation:pstamp .45s cubic-bezier(.2,1.6,.4,1) both}
+.pstamp b{font-size:17px;font-weight:900;letter-spacing:.12em;line-height:1.1}
+.pstamp small{font-size:11.5px;font-weight:800;letter-spacing:.02em}
+@keyframes pstamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(1.6)}to{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pstamp{animation:none}}
 .pass .ph{background:var(--ind);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font-weight:700;font-size:15px}
 .pass .pb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:14px;gap:8px}
 .pass .code{font-size:34px;font-weight:900;line-height:1}
@@ -1210,7 +1224,16 @@ buyR();
 
 // trip
 const fdate=s=>isoDate(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-$('flights').innerHTML=D.flights.map(f=>`<div class="pass"><div class="ph"><span>${esc(f[1])} · ${esc(f[2])}</span><span>${esc(fdate(f[0]))}</span></div><div class="pb"><div><div class="code">${esc(f[3])}</div><p class="city">${esc(f[4])}${f[5]?' · '+esc(f[5]):''}</p><div class="time">${esc(f[6])}</div></div><div class="pl" aria-hidden="true">✈</div><div class="r"><div class="code">${esc(f[7])}</div><p class="city">${esc(f[8])}${f[9]?' · '+esc(f[9]):''}</p><div class="time">${esc(f[10])}</div></div></div></div>`).join('');
+const FTZ={KUL:8,HAN:7,KIX:9,ICN:9,SGN:7};
+const fUtc=(iso,hm,tz)=>{const [y,m,d]=iso.split('-').map(Number);const [h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h-(tz??9),mi)};
+function flightsR(){const now=Date.now();let nextShown=false;
+ $('flights').innerHTML=D.flights.map(f=>{const dep=fUtc(f[0],f[6],FTZ[f[3]]);let arr=fUtc(f[0],f[10],FTZ[f[7]]);if(arr<dep)arr+=864e5;
+  const st=now>=arr?'done':now>=dep?'air':(!nextShown&&(nextShown=true))?'pnext':'';
+  const days=Math.ceil((dep-now)/864e5);
+  const chip=st==='pnext'?`<span class="pchip">下一程 NEXT${days>1?` · ${days} days`:days===1?' · tomorrow':' · today'}</span>`:st==='air'?'<span class="pchip air">✈ 飞行中 In flight</span>':'';
+  const stamp=st==='done'?`<div class="pstamp" aria-hidden="true"><b>✓ LANDED</b><small>已抵达 ${esc(f[7])} ${esc(f[10])}</small></div>`:'';
+  return `<div class="pass${st?' '+st:''}"${st==='done'?` aria-label="${esc(f[1])} completed, landed ${esc(f[8])} ${esc(f[10])}"`:''}><div class="ph"><span>${esc(f[1])} · ${esc(f[2])}</span><span>${st==='done'?'✓ Completed':esc(fdate(f[0]))}</span></div>${chip}<div class="pb"><div><div class="code">${esc(f[3])}</div><p class="city">${esc(f[4])}${f[5]?' · '+esc(f[5]):''}</p><div class="time">${esc(f[6])}</div></div><div class="pl" aria-hidden="true">✈</div><div class="r"><div class="code">${esc(f[7])}</div><p class="city">${esc(f[8])}${f[9]?' · '+esc(f[9]):''}</p><div class="time">${esc(f[10])}</div></div></div>${stamp}</div>`}).join('')}
+flightsR();setInterval(flightsR,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flightsR()});
 $('hotels').innerHTML=nstCard()+D.hotels.map(h=>`<div class="hotel" style="background:var(--${h.city==='Kyoto'?'kyo':'osa'})"><span class="tag" style="background:var(--bg)">${esc(h.city)} · ${esc(h.nights)}</span><h3 style="margin-top:10px">${esc(h.name)}</h3><div style="font-size:15px">${esc(h.address)}</div><div style="font-size:15px;margin-top:4px"><b>Nearest:</b> ${esc(h.station)}</div>${trainBlock(h.city)}${VCH[h.city]?`<button type="button" class="tvch" data-vch="${esc(h.city)}">🎫 Check-in voucher · ${esc(VCH[h.city].conf)}</button>`:''}<ul>${h.access.map(a=>{const m=a.match(/^(Convenience store|Don Quijote|Drugstore & beauty):\s*(.*)$/);return m?`<li><b>${m[1]==='Don Quijote'?'Don Quijote 驚安の殿堂':m[1]==='Drugstore & beauty'?'💄 药妆 Drugstore &amp; beauty':'Convenience store 便利店'}:</b> ${esc(m[2])}${m[1]==='Drugstore & beauty'?` <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('drugstore near '+h.name.replace(/\s*\(.*?\)\s*/g,' '))}" target="_blank" rel="noopener">🗺 附近药妆</a>`:''}</li>`:`<li>${esc(a)}</li>`}).join('')}</ul></div>`).join('');
 $('watch').innerHTML=D.watch.map(w=>`<li>${esc(w)}</li>`).join('');
 
