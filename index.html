@@ -217,6 +217,8 @@ main{padding-block:20px 110px}
 .wxs{display:grid!important;gap:0;overflow:visible!important;padding:8px 0 4px!important;scroll-snap-type:none!important}
 .wday{border-top:1px solid var(--line);padding:10px 0 8px}
 .wday:first-child{border-top:0}
+.wday.past{opacity:.7;padding:6px 0 4px}
+.wday.past .wft{display:none}
 .whd{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;padding:4px 0}
 .whd:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:10px}
 .whd svg{width:44px;height:42px}
@@ -1045,6 +1047,8 @@ if(!D.days.some(d=>d.iso===cur)) cur=D.days[0].iso;
 const wk=d=>d.date.split(' ')[0];
 function chips(){const WD=(D.weather&&D.weather.days)||{};$('chips').innerHTML=D.days.map((d,i)=>{const w=WD[d.iso];return `<button class="chip c-${base(d)}${d.iso===todayIso?' today':''}" data-d="${d.iso}" aria-pressed="${d.iso===cur}"><small>Day ${i+1} · ${esc(wk(d))}</small><b>${esc(d.date.replace(/^\w+ /,''))}</b><i>${esc(base(d))}${w?' '+(typeof wxEmo==='function'?wxEmo(w.desc):'')+' '+esc(w.hi)+'°':''}</i></button>`}).join('')}
 function base(d){return d.iso==='2026-12-30'?'Kobe':(d.iso<'2026-12-28'?'Kyoto':'Osaka')}
+// one-word weather for days that are over: "Rain then cloudy" → "Rain"
+function wxShort(s){s=String(s||'').toLowerCase();return /snow/.test(s)?(/rain|sleet/.test(s)?'Rain & snow':'Snow'):/sleet/.test(s)?'Sleet':/thunder/.test(s)?'Storms':/rain|shower|drizzle/.test(s)?'Rain':/sun|clear/.test(s)?(/cloud/.test(s)?'Sun & cloud':'Sunny'):/cloud|overcast/.test(s)?'Cloudy':(s?s[0].toUpperCase()+s.slice(1).split(/[,;·]/)[0]:'')}
 // ---- Plan: one day at a time, as a timeline with tabs ----
 let DTAB=store.get('kx-dtab','plan');if(!['plan','food','go','tips'].includes(DTAB))DTAB='plan';
 const wxEmo=desc=>/snow|雪|sleet/i.test(desc)?'❄️':/rain|shower|雨/i.test(desc)?'🌧️':/sun|clear|晴/i.test(desc)&&/cloud/i.test(desc)?'⛅':/cloud|曇|overcast/i.test(desc)?'☁️':'☀️';
@@ -1087,8 +1091,8 @@ function day(){
   :(tips.length?`<ul class="tips">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="w">No notes for this day.</p>');
  const pv=D.days[di-1],nv=D.days[di+1];
  $('day').innerHTML=`<div class="dhero t-${city}">
-  <div class="dhtop"><span class="dhday">DAY ${di+1}<small>/ ${D.days.length}</small></span><span class="dhdate">${esc(d.date)} · ${city}</span>${wd?`<span class="dhwx">${wxEmo(wd.desc)} ${esc(wd.lo)}–${esc(wd.hi)}°${wd.rain!=null?` · ☔ ${esc(wd.rain)}%`:''}</span>`:''}</div>
-  ${tm2?`<div class="zh" lang="zh-Hans">${esc(tm2[2])}</div>`:''}<h2>${esc(tm2?tm2[1]:((ISB&&AB.title)||d.title))}</h2>${d.wxplan?`<div class="dhwxp"><b>☔ Weather plan</b>${esc(d.wxplan)}</div>`:''}${AB?`<div class="abseg" role="group" aria-label="Choose Plan A or Plan B"><button type="button" data-ab="A" aria-pressed="${!ISB}"><small>Plan A</small>${esc(AB.a)}</button><button type="button" data-ab="B" aria-pressed="${ISB}"><small>Plan B</small>${esc(AB.b)}</button></div>${ISB?`<p class="abwhy">🅱️ ${esc(AB.why)}</p>`:''}`:''}
+  <div class="dhtop"><span class="dhday">DAY ${di+1}<small>/ ${D.days.length}</small></span><span class="dhdate">${esc(d.date)} · ${city}</span>${wd?(d.iso<todayIso?`<span class="dhwx">${wxEmo(wd.desc)} ${esc(wd.lo)}–${esc(wd.hi)}° · ${esc(wxShort(wd.desc))}</span>`:`<span class="dhwx">${wxEmo(wd.desc)} ${esc(wd.lo)}–${esc(wd.hi)}°${wd.rain!=null?` · ☔ ${esc(wd.rain)}%`:''}</span>`):''}</div>
+  ${tm2?`<div class="zh" lang="zh-Hans">${esc(tm2[2])}</div>`:''}<h2>${esc(tm2?tm2[1]:((ISB&&AB.title)||d.title))}</h2>${d.wxplan&&!(d.iso<todayIso)?`<div class="dhwxp"><b>☔ Weather plan</b>${esc(d.wxplan)}</div>`:''}${AB?`<div class="abseg" role="group" aria-label="Choose Plan A or Plan B"><button type="button" data-ab="A" aria-pressed="${!ISB}"><small>Plan A</small>${esc(AB.a)}</button><button type="button" data-ab="B" aria-pressed="${ISB}"><small>Plan B</small>${esc(AB.b)}</button></div>${ISB?`<p class="abwhy">🅱️ ${esc(AB.why)}</p>`:''}`:''}
   <ul class="hl">${((ISB&&AB.summary)||d.summary).split(/\s+·\s+|\s+→\s+/).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <div class="dhprog" aria-label="${done} of ${SS.length} stops stamped"><span style="width:${SS.length?Math.round(done/SS.length*100):0}%"></span></div>
   <div class="dhstat">${done} / ${SS.length} 打卡 · ${planned.length} food picks · ${LL.length} routes</div></div>
@@ -1302,7 +1306,7 @@ function home(){const t=todayIso;const first=D.days[0].iso,last=D.days[D.days.le
   
   <div class="hcities">${cities.map(c=>`<div class="hcity" style="--c:var(--${c[4]})"><b>${c[0]}</b><span lang="zh-Hans">${c[1]}</span><small>${c[2]} · ${c[3]}</small></div>`).join('')}</div></div>`;
  const journey=`<div class="hsec"><div class="hsh"><h3>Your journey</h3><a href="#details">Full plan ›</a></div><ol class="hj">${D.days.map((x,k)=>{const c=CITY(x.iso),w=WD[x.iso];const m=x.title.match(/^(.*?)\s*([\u3400-\u9fff][\u3400-\u9fff\s·]*)$/);
-   return `<li class="hjd c-${c}${x.iso===t?' now':''}${x.iso<t&&live?' past':''}"><a href="#details" data-jd="${x.iso}"><span class="hn">${k+1}</span><span class="hb"><small>${esc(x.date)} · ${c}${x.iso===t?' · 今天':''}${x.wxplan?' · <span class="wxb">☔ plan</span>':''}</small><b>${esc(m?m[1]:x.title)}</b>${m?`<i lang="zh-Hans">${esc(m[2])}</i>`:''}</span><span class="hw">${w?wxE(w.desc)+'<br>'+esc(w.hi)+'°':''}</span></a></li>`}).join('')}</ol></div>`;
+   return `<li class="hjd c-${c}${x.iso===t?' now':''}${x.iso<t&&live?' past':''}"><a href="#details" data-jd="${x.iso}"><span class="hn">${k+1}</span><span class="hb"><small>${esc(x.date)} · ${c}${x.iso===t?' · 今天':''}${x.wxplan&&!(x.iso<t)?' · <span class="wxb">☔ plan</span>':''}</small><b>${esc(m?m[1]:x.title)}</b>${m?`<i lang="zh-Hans">${esc(m[2])}</i>`:''}</span><span class="hw">${w?wxE(w.desc)+'<br>'+esc(w.hi)+'°':''}</span></a></li>`}).join('')}</ol></div>`;
  const tiles=[['#vch','🎫','Check-in','Hotel vouchers'],['#food','🍜','美食','Food by day'],['#lists','🛍️','To buy','Donki & souvenirs'],['#spots','⛩️','景点','Sights · 打卡'],['#konbini','🏪','便利店','Konbini picks'],['#travel','✈️','Travel','Flights & hotels'],['#celebrate','🎆','Celebrate','NYE & birthday']];
  const quick=`<div class="hsec"><div class="hsh"><h3>Explore</h3></div><div class="htiles">${tiles.map(x=>`<a href="${x[0]}"${x[0]==='#vch'?' data-vchpick="1"':''}><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></a>`).join('')}</div></div>`;
 
@@ -1349,9 +1353,9 @@ function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;clearTimeout
  const hrs=iso=>{const w=W[iso];return w&&Array.isArray(w.hours)?w.hours:[]};
  const OPENW=new Set(store.get('kx-wxopen',null)||D.days.filter(d=>hrs(d.iso).length&&d.iso>=jpT).slice(0,2).map(d=>d.iso));
  const drawWx=()=>{$('wx').innerHTML=D.days.map(d=>{const city=d.iso==='2026-12-30'?'Kobe':(d.iso<'2026-12-28'?'Kyoto':'Osaka');const w=W[d.iso];
-  const lo=w?w.lo:TYP[city][0],hi=w?w.hi:TYP[city][1],desc=w?w.desc:'Cool, mostly dry';const H=hrs(d.iso),open=H.length&&OPENW.has(d.iso),now=d.iso===jpT;
-  const line=w?(w.note||desc+(w.rain!=null?' · '+w.rain+'% rain':'')):'Typical late December · cool, mostly dry';
-  return `<div class="wday${now?' now':''}"><button class="whd" type="button" data-w="${d.iso}"${H.length?` aria-expanded="${!!open}"`:''}>${ico(desc)}<span class="wtx"><b>${esc(d.date)}${now?' · 今天':''} <span class="wcity">${city}</span></b><span>${esc(line)}</span></span><span class="wr">${esc(lo)}–${esc(hi)}°C</span></button>`
+  const lo=w?w.lo:TYP[city][0],hi=w?w.hi:TYP[city][1],desc=w?w.desc:'Cool, mostly dry';const past=!!jpT&&d.iso<jpT;const H=past?[]:hrs(d.iso),open=H.length&&OPENW.has(d.iso),now=d.iso===jpT;
+  const line=past?(w?wxShort(desc):'—'):w?(w.note||desc+(w.rain!=null?' · '+w.rain+'% rain':'')):'Typical late December · cool, mostly dry';
+  return `<div class="wday${now?' now':''}${past?' past':''}"><button class="whd" type="button" data-w="${d.iso}"${H.length?` aria-expanded="${!!open}"`:''}>${ico(desc)}<span class="wtx"><b>${esc(d.date)}${now?' · 今天':''} <span class="wcity">${city}</span></b><span>${esc(line)}</span></span><span class="wr">${esc(lo)}–${esc(hi)}°C</span></button>`
    +(open?`<div class="whr">${H.map(x=>`<div class="wh"><span class="t">${ampm(x[0])}</span><b>${esc(x[1])}°</b><span class="c">${esc(x[2])}</span><span class="p">${x[3]==null?'–':esc(x[3])+'%'}</span></div>`).join('')}</div>`:'')
    +`<div class="wft">${H.length&&!open?'Tap for hour by hour · ':''}<a href="#details" data-go="${d.iso}">看当天行程 ›</a></div></div>`}).join('')};
  drawWx();
