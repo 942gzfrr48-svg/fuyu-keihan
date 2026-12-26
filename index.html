@@ -285,6 +285,58 @@ ol.tl .tm{font-weight:900;color:var(--red);margin-right:6px;font-variant-numeric
 </style>
 
 
+<style id="home-v2">
+/* Home v2 */
+#next{display:block;padding:0}
+#next .nx{padding:16px 18px 14px}
+#next .nxh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#next .nxh .k{font-size:12.5px}
+#next .cd{flex:none;font-size:13px;font-weight:900;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--ind) 10%,transparent);color:light-dark(var(--ind),#aab6f2);font-variant-numeric:tabular-nums}
+#next .cd.soon{background:var(--red);color:#fff}
+#next .nxb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+#next .nxt{display:grid;justify-items:center;background:var(--ind);color:#fff;border-radius:16px;padding:9px 12px 7px;min-width:78px}
+#next .nxt b{font-size:26px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#next .nxt small{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--gold);margin-top:3px}
+#next .nxm h2{font-size:22px;line-height:1.2;margin:0 0 2px}
+#next .nxm p{font-size:14px;line-height:1.35}
+#next .th{display:flex;align-items:baseline;justify-content:flex-start;text-align:left;gap:4px;margin:12px 0 0;padding:9px 12px;background:var(--card);border-radius:12px;font-size:14px;color:var(--ink)}
+#next .th b{font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin-right:6px}
+#next .nx a.dir{display:flex;justify-content:center;width:100%;box-sizing:border-box;margin-top:12px;min-height:46px;border-radius:14px;background:var(--red);color:#fff;font-size:15px}
+#next .nx a.dir:active{transform:scale(.98)}
+.htoday{padding:16px 16px 14px}
+.htoday h2{line-height:1.2}
+.hgl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.hgc{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.hgc b{font-weight:900}
+.hgc em{font-style:normal;color:light-dark(#2563a8,#8fb8ec);font-weight:800}
+.hgb{background:color-mix(in srgb,#2563a8 12%,var(--bg));border-color:transparent;color:light-dark(#2563a8,#8fb8ec)}
+.htoday .nst{margin:12px 0 12px}
+.hpb{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:0 0 10px}
+.hpb i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e07aa0,var(--red));transition:width .4s}
+.hjd.past a{padding:3px 0}
+.hjd.past .hn{width:30px;height:30px;font-size:13px;margin-left:5px}
+.hjd.past .hb{padding:6px 12px}
+.hjd.past .hb i{display:none}
+.hjd.past .hb b{font-size:14.5px}
+.hjd.past .hw{font-size:12px}
+.hjd.now .hb{background:var(--bg);box-shadow:0 0 0 2px var(--red) inset}
+#today .htiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.htiles a{justify-items:center;text-align:center;min-height:0;padding:12px 4px 10px;gap:2px;align-content:start}
+.htiles a:active{transform:scale(.96)}
+.htiles span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--bg);font-size:22px;margin-bottom:4px}
+#today .htiles b{font-size:13px;line-height:1.2;white-space:nowrap}
+#today .htiles small{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wx{border:1px solid var(--line)!important;background:var(--bg)}
+.wx h3{font-size:21px;text-transform:none;letter-spacing:0;white-space:nowrap;margin:0}
+#v-home .wx .hd{display:block}
+#v-home .wx .hd .ds{display:block;margin-top:2px;font-size:12.5px!important}
+.whr{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;scrollbar-width:none;margin:10px -16px 6px;padding:0 16px;scroll-padding:0 16px}
+.whr::-webkit-scrollbar{display:none}
+.wh{flex:0 0 62px;scroll-snap-align:start}
+.wh.nowh{box-shadow:0 0 0 2px var(--red) inset}
+@media(min-width:700px){.htiles a{padding:14px 8px 12px}}
+</style>
+
 <main class="wrap">
 <section id="v-home">
  <div class="next" id="next"></div>
@@ -1269,7 +1321,7 @@ $('watch').innerHTML=D.watch.map(w=>`<li>${esc(w)}</li>`).join('');
 $('nyel').innerHTML=D.nye.map(n=>`<div class="ny"><div class="wk">${esc(n[1])}</div><div><b>${esc(n[0])}</b><div>${esc(n[2])}</div><div class="c">${esc(n[3])}</div></div></div>`).join('');
 
 // next up: flights and every timed stop, in real time zones
-{const EV=[];const at=(iso,hm,tz)=>{const [y,m,d]=iso.split('-').map(Number);const [h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h-tz,mi)};
+function nextR(){const EV=[];const at=(iso,hm,tz)=>{const [y,m,d]=iso.split('-').map(Number);const [h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h-tz,mi)};
  const AP={KUL:['Kuala Lumpur International Airport Terminal 1',8],HAN:['Noi Bai International Airport',7],KIX:['Kansai International Airport',9],ICN:['Incheon International Airport',9]};
  for(const f of D.flights){EV.push({t:at(f[0],f[6],AP[f[3]][1]),when:fdate0(f[0])+' '+f[6],what:`${f[1]} to ${f[8]}`,sub:`${f[3]} ${f[6]} → ${f[7]} ${f[10]} · ${f[2]}`,big:f[6],lab:'FLIGHT',q:AP[f[3]][0]})}
  for(const d of D.days){const city=d.iso==='2026-12-30'?'Kobe':(d.iso<'2026-12-28'?'Kyoto':'Osaka');
@@ -1280,8 +1332,10 @@ $('nyel').innerHTML=D.nye.map(n=>`<div class="ny"><div class="wk">${esc(n[1])}</
  const nowT=Date.now();const i=EV.findIndex(e=>e.t>nowT);const e=EV[i];
  if(!e){$('next').innerHTML=`<div class="l"><span class="k">TRIP COMPLETE</span><h2>おかえり, welcome home</h2><p>Hope the trip was wonderful.</p></div>`}
  else{const nx=e.then||(EV[i+1]&&EV[i+1].when.split(' ').slice(0,3).join(' ')===e.when.split(' ').slice(0,3).join(' ')?EV[i+1].what:'');
-  $('next').innerHTML=`<div class="l"><span class="k">NEXT UP · ${esc(e.when.toUpperCase())}</span><h2>${esc(e.what)}</h2><p>${esc(e.sub)}</p>${nx?`<p class="th"><b>Then:</b> ${esc(nx.replace(/^~?\d{1,2}:\d{2}\s*/,''))}</p>`:''}<a class="dir" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Get directions</a></div><div class="r"><small>${esc(e.lab)}</small><b>${esc(e.big)}</b><small>${esc(e.when.split(' ').slice(0,3).join(' '))}</small></div>`}
+  const ms=e.t-nowT,mn=Math.round(ms/60000),cd=mn<1?'now':mn<60?`in ${mn} min`:mn<1440?`in ${Math.floor(mn/60)}h ${pad(mn%60)}m`:`in ${Math.round(mn/1440)} day${Math.round(mn/1440)>1?'s':''}`;
+  $('next').innerHTML=`<div class="nx"><div class="nxh"><span class="k">NEXT UP · ${esc(e.when.split(' ').slice(0,3).join(' ').toUpperCase())}</span><span class="cd${mn<60?' soon':''}">⏱ ${esc(cd)}</span></div><div class="nxb"><div class="nxt"><b>${esc(e.big)}</b><small>${e.lab==='FLIGHT'?'LOCAL':'JST'}</small></div><div class="nxm"><h2>${esc(e.what)}</h2><p>${esc(e.sub)}</p></div></div>${nx?`<p class="th"><b>Then</b> ${esc(nx.replace(/^~?\d{1,2}:\d{2}\s*/,''))}</p>`:''}<a class="dir" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Get directions</a></div>`}
 }
+nextR();setInterval(nextR,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nextR()});
 
 // home: only the actual day's itinerary, drawn as a metro line you stamp (打卡) as you go
 const CITY=iso=>iso==='2026-12-30'?'Kobe':(iso<'2026-12-28'?'Kyoto':'Osaka');
@@ -1299,7 +1353,10 @@ function home(){const t=todayIso;const first=D.days[0].iso,last=D.days[D.days.le
  if(live){const HS=stepsFor(d);const nx=HS.findIndex(st=>!STAMP.has(st));const done=HS.filter(st=>STAMP.has(st)).length;const sn=nx<0?null:sShort(HS[nx]);
  const line=`<div class="metro" role="list" aria-label="Today's stops">${HS.map((st,i)=>`<button role="listitem" class="stn${STAMP.has(st)?' on':''}${i===nx?' cur':''}" data-i="${i}" aria-label="Stop ${i+1}: ${esc(sName(st))}${STAMP.has(st)?', stamped':''}">${i===nx?'<svg class="train" viewBox="0 0 28 34" aria-hidden="true"><path d="M8 7h12l-2-6H10Z" fill="#25306b"/><rect x="6" y="6.5" width="16" height="2.5" rx="1" fill="#25306b"/><circle cx="14" cy="27" r="7" fill="#fff" stroke="#25306b" stroke-width="1.6"/><circle cx="14" cy="15" r="5.5" fill="#fff" stroke="#25306b" stroke-width="1.6"/><path d="M8.5 19.5h11l-1 2.6h-9Z" fill="#e2412b"/><path d="M17 20.5l2.5 5" stroke="#e2412b" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r=".9" fill="#25306b"/><circle cx="16" cy="14" r=".9" fill="#25306b"/><path d="M14 15.6l3.4 1-3.4.8Z" fill="#f08a24"/><circle cx="14" cy="25" r=".8" fill="#25306b"/><circle cx="14" cy="28.5" r=".8" fill="#25306b"/></svg>':''}${STAMP.has(st)?SAKURA:SNOW}</button>`).join('')}</div>`;
  const next=sn?`<div class="nst"><span class="l"><b lang="zh-Hans">下一站</b>NEXT STATION</span><span class="nm">${sn.zh?[...sn.zh].slice(0,6).map(c=>`<i>${esc(c)}</i>`).join(''):`<em>${esc(sn.en)}</em>`}</span>${sn.zh?`<span class="en">${esc(sn.en)}</span>`:''}</div>`:`<div class="nst"><span class="l"><b lang="zh-Hans">终点站</b>LAST STOP</span><span class="nm"><em>All ${d.steps.length} stops stamped 🎉</em></span></div>`;
-  today=`<div class="hcard htoday"><div class="hk">TODAY · ${esc(d.date.toUpperCase())} · ${CITY(d.iso).toUpperCase()}</div><h2>${esc(d.title)}</h2>${line}${next}<div class="hrow"><span>${done} / ${d.steps.length} 打卡</span><a href="#details" data-jd="${d.iso}">Open today's plan ›</a></div></div>`}
+  const w=WD[d.iso],pct=HS.length?Math.round(done/HS.length*100):0;
+  const stay=d.iso<'2026-12-28'?['🏨','Royal Park Umekoji']:d.iso<'2027-01-02'?['🏨','Moxy Honmachi']:null;
+  const gl=`<div class="hgl">${w?`<span class="hgc">${wxE(w.desc)} <b>${esc(w.lo)}–${esc(w.hi)}°</b>${w.rain!=null?` <em>☔ ${esc(w.rain)}%</em>`:''}</span>`:''}${stay?`<a class="hgc" href="#vch" data-vchpick="1">${stay[0]} <b>${esc(stay[1])}</b></a>`:`<a class="hgc" href="#travel">✈️ <b>KE724 11:55 KIX</b></a>`}${abSel(d.iso)?`<span class="hgc hgb">☔ Plan B on</span>`:''}</div>`;
+  today=`<div class="hcard htoday"><div class="hk">TODAY · ${esc(d.date.toUpperCase())} · ${CITY(d.iso).toUpperCase()}</div><h2>${esc(d.title)}</h2>${gl}${line}${next}<div class="hpb" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Today's 打卡 progress"><i style="width:${pct}%"></i></div><div class="hrow"><span>${done} / ${HS.length} 打卡${pct===100?' 🎉':''}</span><a href="#details" data-jd="${d.iso}">Open today's plan ›</a></div></div>`}
  const nF=allFood.length,nS=D.days.reduce((a,x)=>a+x.steps.length,0);
  const cities=[['Kyoto','京都','25–27 Dec','3 nights','kyo'],['Osaka','大阪','28 Dec–2 Jan','5 nights','osa'],['Kobe','神户','30 Dec','day trip','kob']];
  const intro=`<div class="hintro">
@@ -1307,7 +1364,7 @@ function home(){const t=todayIso;const first=D.days[0].iso,last=D.days[D.days.le
   <div class="hcities">${cities.map(c=>`<div class="hcity" style="--c:var(--${c[4]})"><b>${c[0]}</b><span lang="zh-Hans">${c[1]}</span><small>${c[2]} · ${c[3]}</small></div>`).join('')}</div></div>`;
  const journey=`<div class="hsec"><div class="hsh"><h3>Your journey</h3><a href="#details">Full plan ›</a></div><ol class="hj">${D.days.map((x,k)=>{const c=CITY(x.iso),w=WD[x.iso];const m=x.title.match(/^(.*?)\s*([\u3400-\u9fff][\u3400-\u9fff\s·]*)$/);
    return `<li class="hjd c-${c}${x.iso===t?' now':''}${x.iso<t&&live?' past':''}"><a href="#details" data-jd="${x.iso}"><span class="hn">${k+1}</span><span class="hb"><small>${esc(x.date)} · ${c}${x.iso===t?' · 今天':''}${x.wxplan&&!(x.iso<t)?' · <span class="wxb">☔ plan</span>':''}</small><b>${esc(m?m[1]:x.title)}</b>${m?`<i lang="zh-Hans">${esc(m[2])}</i>`:''}</span><span class="hw">${w?wxE(w.desc)+'<br>'+esc(w.hi)+'°':''}</span></a></li>`}).join('')}</ol></div>`;
- const tiles=[['#vch','🎫','Check-in','Hotel vouchers'],['#food','🍜','美食','Food by day'],['#lists','🛍️','To buy','Donki & souvenirs'],['#spots','⛩️','景点','Sights · 打卡'],['#konbini','🏪','便利店','Konbini picks'],['#travel','✈️','Travel','Flights & hotels'],['#celebrate','🎆','Celebrate','NYE & birthday']];
+ const tiles=[['#vch','🎫','Check-in','Vouchers'],['#food','🍜','美食','Food by day'],['#lists','🛍️','To buy','Donki & souvenirs'],['#spots','⛩️','景点','Sights · 打卡'],['#konbini','🏪','便利店','Konbini picks'],['#travel','✈️','Travel','Flights, hotels'],['#celebrate','🎆','Celebrate','NYE & birthday'],['#memories','💗','打卡回顾','Memories']];
  const quick=`<div class="hsec"><div class="hsh"><h3>Explore</h3></div><div class="htiles">${tiles.map(x=>`<a href="${x[0]}"${x[0]==='#vch'?' data-vchpick="1"':''}><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></a>`).join('')}</div></div>`;
 
  $('today').innerHTML=(live?today:intro)+journey+quick;
@@ -1356,9 +1413,11 @@ function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;clearTimeout
   const lo=w?w.lo:TYP[city][0],hi=w?w.hi:TYP[city][1],desc=w?w.desc:'Cool, mostly dry';const past=!!jpT&&d.iso<jpT;const H=past?[]:hrs(d.iso),open=H.length&&OPENW.has(d.iso),now=d.iso===jpT;
   const line=past?(w?wxShort(desc):'—'):w?(w.note||desc+(w.rain!=null?' · '+w.rain+'% rain':'')):'Typical late December · cool, mostly dry';
   return `<div class="wday${now?' now':''}${past?' past':''}"><button class="whd" type="button" data-w="${d.iso}"${H.length?` aria-expanded="${!!open}"`:''}>${ico(desc)}<span class="wtx"><b>${esc(d.date)}${now?' · 今天':''} <span class="wcity">${city}</span></b><span>${esc(line)}</span></span><span class="wr">${esc(lo)}–${esc(hi)}°C</span></button>`
-   +(open?`<div class="whr">${H.map(x=>`<div class="wh"><span class="t">${ampm(x[0])}</span><b>${esc(x[1])}°</b><span class="c">${esc(x[2])}</span><span class="p">${x[3]==null?'–':esc(x[3])+'%'}</span></div>`).join('')}</div>`:'')
+   +(open?`<div class="whr">${H.map(x=>`<div class="wh${now&&+x[0]===jpH?' nowh':''}"><span class="t">${ampm(x[0])}</span><b>${esc(x[1])}°</b><span class="c">${esc(x[2])}</span><span class="p">${x[3]==null?'–':esc(x[3])+'%'}</span></div>`).join('')}</div>`:'')
    +`<div class="wft">${H.length&&!open?'Tap for hour by hour · ':''}<a href="#details" data-go="${d.iso}">看当天行程 ›</a></div></div>`}).join('')};
- drawWx();
+ let jpH=-1;try{jpH=parseInt(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo',hour:'numeric',hour12:false}),10)%24}catch(err){}
+ const wxSnap=()=>{const c=document.querySelector('#wx .wday.now .whr'),h=c&&c.querySelector('.nowh');if(h)c.scrollLeft=Math.max(0,h.offsetLeft-c.offsetLeft-16)};
+ drawWx();requestAnimationFrame(wxSnap);
  const any=Object.keys(W).length;
  $('wxsrc').textContent=any?`Updated ${D.weather.updated||''}${D.weather.src?' · '+D.weather.src:''}`:'Typical late December';
  $('wxft').textContent=any?'Hour-by-hour forecasts are published about 2–3 days ahead; the daily update at 11:34 fills them in. Tap a day to open or close its hours.':'Typical values (about) until forecasts cover your dates, roughly 10 days ahead; then the daily update fills them in. Pack warm layers.';
