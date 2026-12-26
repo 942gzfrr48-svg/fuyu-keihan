@@ -228,11 +228,11 @@ main{padding-block:20px 110px}
 .wday.now .wtx b{color:var(--red)}
 .wr{font-size:24px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
 .whr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 6px}
-.wh{background:var(--card);border-radius:14px;padding:10px 4px 9px;display:grid;justify-items:center;gap:2px;text-align:center}
-.wh .t{font-size:13px;font-weight:800;color:var(--mute)}
-.wh b{font-size:22px;font-weight:900;line-height:1.15}
-.wh .c{font-size:12.5px;color:var(--mute);line-height:1.25;min-height:2.5em;display:grid;place-items:center}
-.wh .p{font-size:14px;font-weight:900;color:light-dark(#2563a8,#8fb8ec)}
+.whr .wh{background:var(--card);border-radius:14px;padding:10px 4px 9px;display:grid;justify-items:center;gap:2px;text-align:center}
+.whr .wh .t{font-size:13px;font-weight:800;color:var(--mute)}
+.whr .wh b{font-size:22px;font-weight:900;line-height:1.15}
+.whr .wh .c{font-size:12.5px;color:var(--mute);line-height:1.25;min-height:2.5em;display:grid;place-items:center}
+.whr .wh .p{font-size:14px;font-weight:900;color:light-dark(#2563a8,#8fb8ec)}
 .wft{font-size:13px;color:var(--mute);margin:2px 0 0 56px}
 .wft a{color:light-dark(var(--ind),#aab6f2);font-weight:800;text-decoration:none}
 section[hidden]{display:none}
@@ -332,9 +332,54 @@ ol.tl .tm{font-weight:900;color:var(--red);margin-right:6px;font-variant-numeric
 #v-home .wx .hd .ds{display:block;margin-top:2px;font-size:12.5px!important}
 .whr{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;scrollbar-width:none;margin:10px -16px 6px;padding:0 16px;scroll-padding:0 16px}
 .whr::-webkit-scrollbar{display:none}
-.wh{flex:0 0 62px;scroll-snap-align:start}
-.wh.nowh{box-shadow:0 0 0 2px var(--red) inset}
+.whr .wh{flex:0 0 62px;scroll-snap-align:start}
+.whr .wh.nowh{box-shadow:0 0 0 2px var(--red) inset}
 @media(min-width:700px){.htiles a{padding:14px 8px 12px}}
+</style>
+
+<style id="rest-v2">
+/* shared */
+.pills,#buycats,#spcity,#koncat,#konstore{scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+main section>h2:first-child,#v-buy .bh h2{letter-spacing:-.015em}
+/* plan: weather plan folds */
+details.dhwxp summary{list-style:none;cursor:pointer;display:grid;gap:2px}
+details.dhwxp summary::-webkit-details-marker{display:none}
+details.dhwxp summary span{color:var(--ink);opacity:.85}
+details.dhwxp summary b::after{content:" · tap to read ▾";font-weight:700;opacity:.7}
+details.dhwxp[open] summary span{display:none}
+details.dhwxp[open] summary b::after{content:" ▴"}
+details.dhwxp p{margin:2px 0 0}
+/* food: tidy filters */
+#v-food .bar{display:flex;flex-wrap:wrap;gap:8px;background:var(--card);border-radius:18px;padding:10px;margin:8px 0 12px}
+#v-food .bar input[type=search]{flex:1 1 100%;border-radius:12px;background:var(--bg);min-height:46px;padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:12px center}
+#v-food .seg{flex:0 0 auto;width:auto;border:0;border-radius:12px;background:var(--bg);padding:3px;gap:2px}
+#v-food .seg button{min-height:38px;border-radius:9px;background:transparent;padding:0 12px;font-size:14px;color:var(--ink)}
+#v-food .seg button[aria-pressed=true]{background:var(--ind);color:#fff}
+#v-food .chk{min-height:36px;padding:0 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer}
+#v-food .chk input{width:16px;height:16px}
+#v-food .chk:has(input:checked){border-color:var(--red);color:var(--red)}
+#v-food .pills button{min-height:38px;padding:0 13px;font-size:14px}
+/* to buy */
+.buyprog{height:6px;margin:8px 0 10px}
+.buyprog i{background:linear-gradient(90deg,#e07aa0,var(--red));transition:width .4s}
+#buycats{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 2px;box-shadow:0 8px 10px -10px rgba(20,24,60,.25)}
+#buycats a small{color:var(--mute);font-weight:600}
+ul.buy{gap:10px}
+ul.buy li{padding:14px 12px 12px 14px;border-radius:16px}
+ul.buy li.got{opacity:.6}
+ul.buy .it{font-size:16px;line-height:1.3}
+ul.buy .bd2{font-size:14px;line-height:1.5;color:var(--ink);opacity:.85;margin-top:4px}
+ul.buy .wh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:13.5px;line-height:1.45;margin-top:6px;color:var(--ink)}
+ul.buy .wh b{font-size:11px;font-weight:800;color:var(--mute);background:var(--bg);border-radius:6px;padding:2px 7px;margin:0;white-space:nowrap;min-width:52px;text-align:center}
+ul.buy .wh.tip{color:var(--red)}
+ul.buy .wh.tip b{color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+ul.buy .bact label,ul.buy .bact a{min-height:34px;border-style:solid;background:var(--bg);font-size:13px}
+ul.buy .x{opacity:.55}
+.bcat{position:relative;padding-left:12px}
+.bcat::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:var(--red)}
+/* spots */
+#spcity{position:sticky;top:0;z-index:6;background:var(--bg);padding-top:8px;box-shadow:0 8px 10px -10px rgba(20,24,60,.25)}
 </style>
 
 <main class="wrap">
@@ -580,7 +625,7 @@ nav.bot a[aria-current=page] svg{animation:tabPop .35s ease-out}
    <button data-c="all" aria-pressed="true">All</button><button data-c="kyoto">Kyoto</button><button data-c="osaka">Osaka</button><button data-c="kobe">Kobe</button>
   </div>
   <div class="seg" id="fby" role="group" aria-label="Sort food by"><button data-b="date" aria-pressed="true">按日期</button><button data-b="city" aria-pressed="false">按城市</button></div>
-  <label class="chk"><input type="checkbox" id="onlyx"> Ideas from Xiaohongshu</label><label class="chk"><input type="checkbox" id="fcomp"> 精简列表（点一下看详情）</label>
+  <label class="chk"><input type="checkbox" id="onlyx"> 📕 小红书 picks</label><label class="chk"><input type="checkbox" id="fcomp"> 精简列表</label>
  </div>
  <div class="pills" id="types" role="group" aria-label="Type of place"></div>
  <div class="pills sub" id="cuis" role="group" aria-label="Cuisine" hidden></div>
@@ -683,6 +728,7 @@ ul.buy .x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44
 </style>
 <section id="v-buy" hidden style="margin-top:36px">
  <div class="bh"><h2 style="font-size:30px;font-weight:900">To buy</h2><span id="buycount" style="color:var(--mute);font-size:14px"></span></div>
+ <div class="prog buyprog" role="progressbar" aria-label="已买 progress"><i id="buybar"></i></div>
  <details class="addd"><summary>＋ 添加自己想买的</summary><form class="addrow" id="buyform">
   <input id="bi" placeholder="想买什么？例如：送同事的零食" aria-label="Item to buy" required>
   <input id="bw" placeholder="哪里买 / 什么时候（可不填）" aria-label="Where or when">
@@ -1144,7 +1190,7 @@ function day(){
  const pv=D.days[di-1],nv=D.days[di+1];
  $('day').innerHTML=`<div class="dhero t-${city}">
   <div class="dhtop"><span class="dhday">DAY ${di+1}<small>/ ${D.days.length}</small></span><span class="dhdate">${esc(d.date)} · ${city}</span>${wd?(d.iso<todayIso?`<span class="dhwx">${wxEmo(wd.desc)} ${esc(wd.lo)}–${esc(wd.hi)}° · ${esc(wxShort(wd.desc))}</span>`:`<span class="dhwx">${wxEmo(wd.desc)} ${esc(wd.lo)}–${esc(wd.hi)}°${wd.rain!=null?` · ☔ ${esc(wd.rain)}%`:''}</span>`):''}</div>
-  ${tm2?`<div class="zh" lang="zh-Hans">${esc(tm2[2])}</div>`:''}<h2>${esc(tm2?tm2[1]:((ISB&&AB.title)||d.title))}</h2>${d.wxplan&&!(d.iso<todayIso)?`<div class="dhwxp"><b>☔ Weather plan</b>${esc(d.wxplan)}</div>`:''}${AB?`<div class="abseg" role="group" aria-label="Choose Plan A or Plan B"><button type="button" data-ab="A" aria-pressed="${!ISB}"><small>Plan A</small>${esc(AB.a)}</button><button type="button" data-ab="B" aria-pressed="${ISB}"><small>Plan B</small>${esc(AB.b)}</button></div>${ISB?`<p class="abwhy">🅱️ ${esc(AB.why)}</p>`:''}`:''}
+  ${tm2?`<div class="zh" lang="zh-Hans">${esc(tm2[2])}</div>`:''}<h2>${esc(tm2?tm2[1]:((ISB&&AB.title)||d.title))}</h2>${d.wxplan&&!(d.iso<todayIso)?`<details class="dhwxp"><summary><b>☔ Weather plan</b><span>${esc(d.wxplan.split(/(?<=[.;:])\s/)[0].slice(0,90))}${d.wxplan.length>90?'…':''}</span></summary><p>${esc(d.wxplan)}</p></details>`:''}${AB?`<div class="abseg" role="group" aria-label="Choose Plan A or Plan B"><button type="button" data-ab="A" aria-pressed="${!ISB}"><small>Plan A</small>${esc(AB.a)}</button><button type="button" data-ab="B" aria-pressed="${ISB}"><small>Plan B</small>${esc(AB.b)}</button></div>${ISB?`<p class="abwhy">🅱️ ${esc(AB.why)}</p>`:''}`:''}
   <ul class="hl">${((ISB&&AB.summary)||d.summary).split(/\s+·\s+|\s+→\s+/).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <div class="dhprog" aria-label="${done} of ${SS.length} stops stamped"><span style="width:${SS.length?Math.round(done/SS.length*100):0}%"></span></div>
   <div class="dhstat">${done} / ${SS.length} 打卡 · ${planned.length} food picks · ${LL.length} routes</div></div>
@@ -1290,7 +1336,7 @@ function buyR(){
  const groups=CATS.map(c=>[c,buy.filter(b=>cat(b)===c)]).filter(g=>g[1].length);
  $('buycats').innerHTML=groups.map(([c,L])=>`<a href="#buy-${CATS.indexOf(c)}">${esc(c)} <small>${L.filter(b=>b.got).length}/${L.length}</small></a>`).join('');
  $('buylist').innerHTML=groups.map(([c,L])=>`<h3 class="bcat" id="buy-${CATS.indexOf(c)}">${esc(c)} <small>${L.filter(b=>b.got).length}/${L.length}</small></h3><ul class="buy">${L.map(item).join('')}</ul>`).join('')||'<p class="empty">清单是空的，在上面加东西吧。</p>';
- $('buycount').textContent=`已买 ${buy.filter(b=>b.got).length} / ${buy.length}`;
+ $('buycount').textContent=`已买 ${buy.filter(b=>b.got).length} / ${buy.length}`;{const g=buy.filter(b=>b.got).length,bb=$('buybar');if(bb)bb.style.width=(buy.length?Math.round(g/buy.length*100):0)+'%'}
  store.set('kx-buy',buy)}
 $('buylist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.pk;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await bshrink(f);BPH[k]=d;bput(k,d);buyR()}catch(err){}});
 $('buylist').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.pdel;if(!k)return;delete BPH[k];bput(k,null);buyR()});
