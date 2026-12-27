@@ -1380,9 +1380,9 @@ function food(){
 const fk=f=>f.c+'|'+f.n;let PH={};let pdb=null;
 const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('kx-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const pput=(k,v)=>{if(!pdb)return;try{const t=pdb.transaction('p','readwrite');v==null?t.objectStore('p').delete(k):t.objectStore('p').put(v,k)}catch(e){}};
-idb().then(db=>{pdb=db;const out={};const t=db.transaction('p');const st=t.objectStore('p');const c=st.openCursor();c.onsuccess=()=>{const r=c.result;if(r){out[r.key]=r.value;r.continue()}else{PH=out;food()}}}).catch(()=>{});
+idb().then(db=>{pdb=db;const out={};const t=db.transaction('p');const st=t.objectStore('p');const c=st.openCursor();c.onsuccess=()=>{const r=c.result;if(r){out[r.key]=r.value;r.continue()}else{PH=out;food();try{window.memR&&window.memR()}catch(x){}}}}).catch(()=>{});
 const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
-$('foodlist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.k;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await shrink(f);PH[k]=d;pput(k,d);food()}catch(err){}});
+$('foodlist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.k;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await shrink(f);PH[k]=d;pput(k,d);food();try{window.memR&&window.memR()}catch(x){}}catch(err){}});
 $('foodlist').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.del;if(!k)return;delete PH[k];pput(k,null);food()});
 $('foodlist').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b)return;const k=b.dataset.fd;FD.has(k)?FD.delete(k):FD.add(k);store.set('kx-fdone',[...FD]);food();linkStamp('f:'+k,FD.has(k))});
 $('foodlist').addEventListener('click',e=>{if(!FCOMP||e.target.closest('button,a,label,input'))return;const t=e.target.closest('.top');if(!t)return;const c=t.closest('.fcard'),b=c.querySelector('[data-fd]');if(!b)return;const k=b.dataset.fd;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);c.classList.toggle('open')});
@@ -1415,7 +1415,7 @@ let gone=store.get('kx-buy-gone',[]);
 let BPH={};let bdb=null;
 const bshrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const m=700,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
 const bput=(k,v)=>{if(!bdb)return;try{const t=bdb.transaction('p','readwrite');v==null?t.objectStore('p').delete(k):t.objectStore('p').put(v,k)}catch(e){}};
-try{const r=indexedDB.open('kx-bphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{bdb=r.result;const out={};const c=bdb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else{BPH=out;if(Object.keys(out).length)buyR()}}}}catch(e){}
+try{const r=indexedDB.open('kx-bphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{bdb=r.result;const out={};const c=bdb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else{BPH=out;if(Object.keys(out).length){buyR();try{window.memR&&window.memR()}catch(x){}}}}}}catch(e){}
 function buyR(){
  const item=b=>{const x=SM[b.id];const t=x?x[1]:b.t;return `<li class="${b.got?'got':''}"><input type="checkbox" data-id="${esc(b.id)}" ${b.got?'checked':''} aria-label="已买 ${esc(t)}"><div>${BPH[b.id]?`<div class="bph"><img src="${BPH[b.id]}" alt="${esc(t)}" loading="lazy"><button type="button" data-pdel="${esc(b.id)}">删除照片</button></div>`:''}<div class="it">${esc(t)}</div>${x?`<div class="bd2">${esc(x[2])}</div><div class="wh"><b>哪里买</b> ${esc(x[3])}</div>${x[4]&&x[4]!=='—'?`<div class="wh"><b>什么时候</b> ${esc(x[4])}</div>`:''}${x[5]&&x[5]!=='—'?`<div class="wh tip"><b>提示</b> ${esc(x[5])}</div>`:''}`:(b.w?`<div class="wh">${esc(b.w)}</div>`:'')}<div class="bact"><label>📷 ${BPH[b.id]?'换照片':'加照片'}<input type="file" accept="image/*" data-pk="${esc(b.id)}"></label><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.replace(/^⭐\s*/,'').replace(/（.*?）|\(.*?\)/g,' '))}" target="_blank" rel="noopener">🔍 看图</a></div></div><button class="x" data-del="${esc(b.id)}" aria-label="删除 ${esc(t)}">×</button></li>`};
  const cat=b=>SM[b.id]?SM[b.id][0]:'我加的';
@@ -1424,7 +1424,7 @@ function buyR(){
  $('buylist').innerHTML=groups.map(([c,L])=>`<h3 class="bcat" id="buy-${CATS.indexOf(c)}">${esc(c)} <small>${L.filter(b=>b.got).length}/${L.length}</small></h3><ul class="buy">${L.map(item).join('')}</ul>`).join('')||'<p class="empty">清单是空的，在上面加东西吧。</p>';
  $('buycount').textContent=`已买 ${buy.filter(b=>b.got).length} / ${buy.length}`;{const g=buy.filter(b=>b.got).length,bb=$('buybar');if(bb)bb.style.width=(buy.length?Math.round(g/buy.length*100):0)+'%'}
  store.set('kx-buy',buy)}
-$('buylist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.pk;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await bshrink(f);BPH[k]=d;bput(k,d);buyR()}catch(err){}});
+$('buylist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.pk;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await bshrink(f);BPH[k]=d;bput(k,d);buyR();try{window.memR&&window.memR()}catch(x){}}catch(err){}});
 $('buylist').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.pdel;if(!k)return;delete BPH[k];bput(k,null);buyR()});
 $('buyform').addEventListener('submit',e=>{e.preventDefault();const t=$('bi').value.trim();if(!t)return;buy.unshift({id:'u'+Date.now(),t,w:$('bw').value.trim(),got:0});$('bi').value='';$('bw').value='';buyR()});
 $('buylist').addEventListener('change',e=>{const b=buy.find(x=>x.id===e.target.dataset.id);if(b){b.got=e.target.checked?1:0;buyR()}});
@@ -1615,7 +1615,7 @@ const pillsK=()=>{const inS=r=>ks==='all'||sOf(r)===ks,inC=r=>kc==='all'||r[6]==
 const draw=()=>{pillsK();const L=K.eat.map((r,i)=>[r,i]).filter(([r])=>(kc==='all'||r[6]===kc)&&(ks==='all'||sOf(r)===ks));$('koneat').innerHTML=L.map(([r,i])=>card(r,i,'e')).join('')||'<p class="empty">这个组合没有东西，换一个试试。</p>';$('konskip').innerHTML=K.skip.map((r,i)=>card(r,i,'s')).join('')};
 draw();$('konskipw').hidden=!K.skip.length;$('konhack').innerHTML=K.hacks.map(h=>`<div><b>${esc(h[0])}</b><p>${esc(h[1])}</p></div>`).join('');
 $('koncat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kc=b.dataset.c;store.set('kx-kcat',kc);draw()});$('konstore').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ks=b.dataset.s;store.set('kx-kstore',ks);draw()});
-$('koneat').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.kpk;const f=e.target.files&&e.target.files[0];if(!k||!f)return;e.stopPropagation();try{const d=await bshrink(f);BPH['kon:'+k]=d;bput('kon:'+k,d);draw()}catch(err){}});
+$('koneat').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.kpk;const f=e.target.files&&e.target.files[0];if(!k||!f)return;e.stopPropagation();try{const d=await bshrink(f);BPH['kon:'+k]=d;bput('kon:'+k,d);draw();try{window.memR&&window.memR()}catch(x){}}catch(err){}});
 $('koneat').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.kpdel;if(!k)return;delete BPH['kon:'+k];bput('kon:'+k,null);draw()});
 for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;got=e.target.checked?[...got,k]:got.filter(x=>x!==k);store.set('kx-kon',got);e.target.closest('label').classList.toggle('got',e.target.checked)});}
 
@@ -1698,6 +1698,7 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
    return {k:'place',from:'Spots',ic:x[0],n:x[1],z:x[2],iso:x[4],city:x[3],q:x[7]}}
   if(src==='f'){const f=allFood.find(f=>fk(f)===k);if(!f)return {k:'food',from:'Food',ic:'🍜',n:k.split('|')[1]||k,iso:'',city:''};
    const r=rec(f);return {k:'food',from:'Food',ic:f.e||'🍜',n:f.n,z:f.w,iso:r.iso||'',city:CITYN[f.c],tm:r.tm||'',q:f.n.replace(/\s*\(.*?\)\s*/g,' ')+' '+CITYN[f.c],ph:'f:'+k}}
+  if(src==='k')return {k:'food',from:'便利店',ic:'🏪',n:k,z:'',iso:'',city:'',ph:'b:kon:'+k};
   if(src==='b'){const x=SM[k];const b=(store.get('kx-buy',[])||[]).find(b=>b.id===k);
    return {k:'shop',from:'To buy',ic:'🛍️',n:x?x[1]:(b?b.t:k),z:x?x[3]:(b&&b.w)||'',iso:'',city:'',ph:'b:'+k}}
   return null}
@@ -1707,6 +1708,7 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
   for(const n of store.get('kx-spot',[]))on.add('s:'+n);
   for(const k of store.get('kx-fdone',[]))on.add('f:'+k);
   for(const b of (store.get('kx-buy',[])||[]))if(b&&b.got)on.add('b:'+b.id);
+  for(const n of (store.get('kx-kon',[])||[]))if(n)on.add('k:'+n);
   let ch=false;const now=Date.now();
   for(const key of on){if(LOG[key])continue;const x=info(key);if(!x){continue}
    const fresh=!sync.first;x.t=(key in STT)?(STT[key]||null):(fresh?now:null);if(x.k==='shop'&&x.t)x.iso=inTrip(tkDate(x.t))?tkDate(x.t):'';LOG[key]=x;ch=true}
@@ -1722,14 +1724,17 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
   // the same place stamped in Plan, Spots and Food (or in Plan A and B) shows once: Plan first, notes kept
   const pr=k=>({p:0,s:1,f:2,b:3})[k[0]]??4;R.sort((a,b)=>pr(a.key)-pr(b.key));let IT={};try{for(const x of lkItems())IT[x.key]=x}catch(x){}
   const kept=[],out=[];
-  for(const e of R){if(e.key[0]==='b'){out.push(e);continue}
+  for(const e of R){if(e.key[0]==='b'||e.key[0]==='k'){out.push(e);continue}
    if(AUTO.has(e.key))continue; /* stamped only by the auto-sync, not by you */
    if(e.key[0]==='p'){const ii=IT[e.key];if(ii&&ii.ab&&ii.ab!=='AB'&&(ii.ab==='B')!==abSel(ii.iso)&&(e.k==='trip'||TRANSITRX.test(e.n)))continue}
    if(e.key[0]==='p'&&TRANSITRX.test(e.n)&&e.k!=='trip'&&!(e.key in STT&&STT[e.key]))continue;
    const it=IT[e.key]||(()=>{try{return lkOf(e.n)}catch(x){return null}})();
    if(!it||(!it.L.size&&!it.C.size)){out.push(e);continue}
    const twin=kept.find(k=>k.e.day===e.day&&((k.e.k==='trip')===(e.k==='trip'))&&lkSame(it,k.it));
-   if(twin){if(!twin.e.note&&e.note)twin.e.note=e.note;continue}kept.push({e,it});out.push(e)}
+   if(twin){if(!twin.e.note&&e.note)twin.e.note=e.note;if(!photo(twin.e)&&photo(e))twin.e.ph=e.ph;continue}kept.push({e,it});out.push(e)}
+  // any entry still without a picture borrows one you added to the matching Food card (same place, same city)
+  const FI=Object.values(IT).filter(x=>x.key[0]==='f'&&PH[x.key.slice(2)]);
+  for(const e of out){if(photo(e)||e.k==='trip'||e.key[0]==='b'||e.key[0]==='k')continue;const it=IT[e.key];if(!it)continue;const m=FI.find(f=>{try{return lkSame(it,f)}catch(x){return false}});if(m)e.ph='f:'+m.key.slice(2)}
   return out}
  function memR(){sync();for(const k in LOG){try{const x=info(k);if(x){LOG[k].k=x.k;LOG[k].ic=x.ic}}catch(e){}}const R=rows();const cnt=k=>R.filter(e=>e.k===k).length;
   $('memstat').innerHTML=[['all','🌸',R.length,'全部'],['place','📍',cnt('place'),'地方'],['food','🍜',cnt('food'),'美食'],['shop','🛍️',cnt('shop'),'购物']].slice(1).map(([k,i,n,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}"><b>${n}</b><span>${i} ${l}</span></button>`).join('');
