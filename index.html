@@ -451,6 +451,29 @@ ul.buy .x{opacity:.55}
 #next .frc em{font-style:normal;font-size:15px}
 </style>
 
+<style id="ux4">
+.whensheet{position:fixed;inset:0;z-index:80;background:rgba(10,12,30,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.whensheet.on{opacity:1}
+.whensheet .wsb{width:min(520px,100%);background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);transform:translateY(24px);transition:transform .2s}
+.whensheet.on .wsb{transform:none}
+.wsh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wsh b{font-size:17px;line-height:1.3}
+.wsx{width:36px;height:36px;border-radius:99px;border:0;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;flex:none}
+.whensheet p{margin:6px 0 10px;color:var(--mute);font-size:14px}
+.wst{width:100%;min-height:50px;border-radius:14px;border:0;background:var(--red);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.wsl{font-size:12.5px;font-weight:800;color:var(--mute);margin:12px 0 6px}
+.wsd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wsd button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;display:grid;place-items:center;line-height:1.15;padding:4px}
+.wsd button small{font-size:11px;font-weight:700;color:var(--mute)}
+.wsd button.sug{border:2px solid var(--ind)}
+.wsd button.sug::after{content:'planned';font-size:10px;font-weight:800;color:var(--ind)}
+.membuy{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.membuy li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px}
+.membuy img,.membuy .mbi{width:44px;height:44px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--bg);font-size:20px}
+.membuy b{display:block;font-size:13px;line-height:1.25}
+.membuy small{display:block;font-size:11.5px;color:var(--mute);line-height:1.25;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+
 <main class="wrap">
 <section id="v-home">
  <div class="next" id="next"></div>
@@ -1384,7 +1407,19 @@ idb().then(db=>{pdb=db;const out={};const t=db.transaction('p');const st=t.objec
 const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
 $('foodlist').addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.k;const f=e.target.files&&e.target.files[0];if(!k||!f)return;try{const d=await shrink(f);PH[k]=d;pput(k,d);food();try{window.memR&&window.memR()}catch(x){}}catch(err){}});
 $('foodlist').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.del;if(!k)return;delete PH[k];pput(k,null);food()});
-$('foodlist').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b)return;const k=b.dataset.fd;FD.has(k)?FD.delete(k):FD.add(k);store.set('kx-fdone',[...FD]);food();linkStamp('f:'+k,FD.has(k))});
+
+// 打卡 a spot or food: today? else pick the day it happened
+function askWhen(key,name){try{if(window.__noAsk)return;const today=jpIso(Date.now());const past=D.days.filter(d=>d.iso<today);const inT=D.days.some(d=>d.iso===today);
+ if(!past.length)return;let sug='';try{if(key[0]==='f'){const f=allFood.find(f=>fk(f)===key.slice(2));sug=f?slotIso(f.s||'')||'':''}else{const x=(window.__SP||[]).find(x=>x[1]===key.slice(2));sug=x?x[4]||'':''}}catch(x){}let el=document.getElementById('whensheet');if(el)el.remove();el=document.createElement('div');el.id='whensheet';el.className='whensheet';el.setAttribute('role','dialog');el.setAttribute('aria-label','When did you go?');
+ el.innerHTML=`<div class="wsb"><div class="wsh"><b>打卡 ✓ ${esc(String(name||'').slice(0,40))}</b><button type="button" class="wsx" data-wd="x" aria-label="Close">✕</button></div><p>${inT?'Was this today?':'Which day was it?'}</p>${inT?`<button type="button" class="wst" data-wd="today">✓ Today · ${esc(D.days.find(d=>d.iso===today).date)}</button>`:''}<div class="wsl">${inT?'No, it was on…':''}</div><div class="wsd">${past.map(d=>`<button type="button" class="${d.iso===sug?'sug':''}" data-wd="${d.iso}">Day ${D.days.indexOf(d)+1}<small>${esc(d.date)}</small></button>`).join('')}</div></div>`;
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+ const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),200)};
+ el.addEventListener('click',e=>{if(e.target===el){close();return}const b=e.target.closest('[data-wd]');if(!b)return;const v=b.dataset.wd;if(v==='x'||v==='today'){close();return}
+  let hm='12:00';if(key[0]==='f'){const f=allFood.find(f=>fk(f)===key.slice(2));const sl=(f&&f.s||'').toLowerCase();hm=/breakfast/.test(sl)?'08:30':/lunch/.test(sl)?'12:30':/dinner/.test(sl)?'19:00':/sweet|snack|café|cafe|dessert/.test(sl)?'15:00':'13:00'}
+  const t=Date.parse(`${v}T${hm}:00+09:00`),prev=STT[key];STT[key]=t;try{window.memSetT&&window.memSetT(key,t)}catch(x){}
+  for(const k2 of Object.keys(STT))if(k2!==key&&AUTO.has(k2)&&prev&&STT[k2]===prev){STT[k2]=t;try{window.memSetT&&window.memSetT(k2,t)}catch(x){}}
+  store.set('kx-stt',STT);close();try{window.memR&&!$('v-mem').hidden&&window.memR()}catch(x){}try{toast('✓ Filed under '+D.days.find(d=>d.iso===v).date)}catch(x){}})}catch(e){}}
+$('foodlist').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b)return;const k=b.dataset.fd;if(FD.has(k)){FD.delete(k);delete STT['f:'+k]}else{FD.add(k);STT['f:'+k]=Date.now()}store.set('kx-stt',STT);store.set('kx-fdone',[...FD]);food();linkStamp('f:'+k,FD.has(k));if(FD.has(k)){const f=allFood.find(f=>fk(f)===k);askWhen('f:'+k,f?f.n:k.split('|')[1])}});
 $('foodlist').addEventListener('click',e=>{if(!FCOMP||e.target.closest('button,a,label,input'))return;const t=e.target.closest('.top');if(!t)return;const c=t.closest('.fcard'),b=c.querySelector('[data-fd]');if(!b)return;const k=b.dataset.fd;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);c.classList.toggle('open')});
 $('foodlist').addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 for(const x of $('fby').children)x.setAttribute('aria-pressed',x.dataset.b===FBY);
@@ -1632,7 +1667,7 @@ for(const el of [$('koneat'),$('konskip')])el.addEventListener('change',e=>{cons
   $('splist').innerHTML=isos.map(iso=>`<h3 class="spd">${esc(dayOf(iso))}</h3><div class="spg">${L.filter(s=>s[4]===iso).map(s=>`<div class="spc${done.has(s[1])?' on':''}" style="--c:var(--${CC[s[3]]})"><div class="spe" aria-hidden="true">${s[0]}</div><div class="spb"><b>${esc(s[1])}</b><span class="zh" lang="zh-Hans">${esc(s[2])}</span><span class="spt">${esc(s[5])} · ${esc(s[3])}</span><p>${esc(s[6])}</p><div class="spa"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[7])}" target="_blank" rel="noopener">🗺 地图</a><button type="button" data-s="${esc(s[1])}" aria-pressed="${done.has(s[1])}">${stB('s:'+s[1],done.has(s[1]))}</button></div></div></div>`).join('')}</div>`).join('')};
  draw();
  $('spcity').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.c;store.set('kx-spotcity',sc);draw()});
- $('splist').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;done.has(k)?done.delete(k):done.add(k);store.set('kx-spot',[...done]);draw();linkStamp('s:'+k,done.has(k))});}
+ $('splist').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;if(done.has(k)){done.delete(k);delete STT['s:'+k]}else{done.add(k);STT['s:'+k]=Date.now()}store.set('kx-stt',STT);store.set('kx-spot',[...done]);draw();linkStamp('s:'+k,done.has(k));if(done.has(k))askWhen('s:'+k,k)});}
 
 
 
@@ -1736,10 +1771,10 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
   const FI=Object.values(IT).filter(x=>x.key[0]==='f'&&PH[x.key.slice(2)]);
   for(const e of out){if(photo(e)||e.k==='trip'||e.key[0]==='b'||e.key[0]==='k')continue;const it=IT[e.key];if(!it)continue;const m=FI.find(f=>{try{return lkSame(it,f)}catch(x){return false}});if(m)e.ph='f:'+m.key.slice(2)}
   return out}
- function memR(){sync();for(const k in LOG){try{const x=info(k);if(x){LOG[k].k=x.k;LOG[k].ic=x.ic}}catch(e){}}const R=rows();const cnt=k=>R.filter(e=>e.k===k).length;
-  $('memstat').innerHTML=[['all','🌸',R.length,'全部'],['place','📍',cnt('place'),'地方'],['food','🍜',cnt('food'),'美食'],['shop','🛍️',cnt('shop'),'购物']].slice(1).map(([k,i,n,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}"><b>${n}</b><span>${i} ${l}</span></button>`).join('');
+ function memR(){sync();for(const k in LOG){try{const x=info(k);if(x){LOG[k].k=x.k;LOG[k].ic=x.ic}}catch(e){}}const RA=rows();const BOUGHT=RA.filter(e=>e.key[0]==='b');const R=RA.filter(e=>e.key[0]!=='b');const cnt=k=>R.filter(e=>e.k===k).length;
+  $('memstat').innerHTML=[['all','🌸',R.length,'全部'],['place','📍',cnt('place'),'地方'],['food','🍜',cnt('food'),'美食'],['shop','🛍️',cnt('shop')+BOUGHT.length,'购物']].slice(1).map(([k,i,n,l])=>`<button type="button" data-mf="${k}" aria-pressed="${MF===k}"><b>${n}</b><span>${i} ${l}</span></button>`).join('');
   const L=R.filter(e=>MF==='all'||e.k===MF);
-  if(!R.length){leftR();$('memlist').innerHTML='<div class="memempty">还没有打卡。在 <b>Plan</b>、<b>Spots</b> 或 <b>Food</b> 点 <b>打卡</b>，或在 <b>To buy</b> 勾选已买，就会按日期出现在这里，记下打卡时间。</div>';return}
+  if(!R.length&&!BOUGHT.length){leftR();$('memlist').innerHTML='<div class="memempty">还没有打卡。在 <b>Plan</b>、<b>Spots</b> 或 <b>Food</b> 点 <b>打卡</b>，或在 <b>To buy</b> 勾选已买（单独列在「已买」），就会出现在这里，记下打卡时间。</div>';return}
   const groups=[...D.days.map(d=>[d.iso,d]),['',null]];
   let h=MF!=='all'?`<p style="margin:0 0 4px;color:var(--mute);font-size:14px">Showing ${KIND[MF][1]} only · <button type="button" data-mf="all" style="border:0;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0;font:inherit">show all</button></p>`:'';
   try{h=tripProg(false)+h}catch(x){}
@@ -1749,7 +1784,9 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
    h+=`<div class="memd"><h3>${d?`Day ${di} · ${esc(d.date)}`:'其他 Other'}</h3><small>${d?esc(d.title):'Bought before or after the trip, or no date'}</small><div class="memsum">${[['place','📍'],['food','🍜'],['shop','🛍️'],['trip','🚆']].map(([k,i])=>gc(k)?`<span>${i} ${gc(k)}</span>`:'').join('')}${span?`<span>🕒 ${span}</span>`:''}</div></div><ul class="meml">${G.map(e=>{const ph=photo(e);const cc=e.city==='Kobe'?'kob':(e.city==='Osaka'?'osa':(e.city?'kyo':''));
     if(e.k==='trip')return `<li class="memi trip"><span class="mtt">${e.t?tkTime(e.t):(e.tm||'')}</span><span class="mic" aria-hidden="true">${esc(e.ic||'🚆')}</span><b>${esc(e.n)}</b></li>`;
     return `<li class="memi${e.note?' hasnote':''}" style="${cc?`--c:var(--${cc})`:''}"><div class="mic" aria-hidden="true">${esc(e.ic||KIND[e.k][0])}</div><div><b>${esc(e.n)}</b>${e.z&&e.k!=='food'&&e.from!=='Plan'?`<span class="mz">${esc(e.z)}</span>`:''}<div class="mm">${esc([e.t?'🕒 '+tkTime(e.t):(e.tm?'Planned '+e.tm:''),KIND[e.k][1],e.city,'from '+e.from].filter(Boolean).join(' · '))}</div></div>${ph?`<div class="mph"><img src="${ph}" alt="${esc(e.n)}" loading="lazy"></div>`:''}<div class="mrow"><button type="button" class="mne" data-mne="1">✎ 小记</button><input type="text" data-mn="${esc(e.key)}" value="${esc(e.note||'')}" placeholder="写一句小记…" aria-label="Note for ${esc(e.n)}" maxlength="200">${e.q?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">🗺</a>`:''}</div></li>`}).join('')}</ul>`}
+  if((MF==='all'||MF==='shop')&&BOUGHT.length){h+=`<div class="memd"><h3>🛍️ 已买 Bought</h3><small>Everything ticked in To buy · ${BOUGHT.length}</small></div><ul class="membuy">${BOUGHT.map(e=>{const ph=photo(e);return `<li>${ph?`<img src="${ph}" alt="${esc(e.n)}" loading="lazy">`:'<span class="mbi" aria-hidden="true">🛍️</span>'}<div><b>${esc(e.n)}</b>${e.z?`<small>${esc(e.z)}</small>`:''}</div></li>`}).join('')}</ul>`}
   $('memlist').innerHTML=h||'<p class="empty">Nothing here yet.</p>';leftR()}
+ window.memSetT=(k,t)=>{if(LOG[k]){LOG[k].t=t;store.set(LOG_K,LOG)}};
 
  // 错过 Left out: stops, spots and food of days that are over and were never 打卡 (twins count as visited)
  function leftOut(){const today=tkDate(Date.now());const I=lkItems();const S=lkSame;
@@ -1771,11 +1808,12 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
   if(key[0]==='p'){STAMP.add(v);saveStamp()}else if(key[0]==='s'){if(window.__spDone){window.__spDone.add(v);store.set('kx-spot',[...window.__spDone])}}else{FD.add(v);store.set('kx-fdone',[...FD])}
   if(b.dataset.lotm){const m=b.dataset.lotm.match(/(\d{1,2}):(\d{2})/)||[0,12,0];STT[key]=Date.parse(`${b.dataset.loiso}T${String(m[1]).padStart(2,'0')}:${m[2]}:00+09:00`);store.set('kx-stt',STT)}else stT(key,true);linkStamp(key,true,b.dataset.loiso,true);try{day()}catch(x){}try{food()}catch(x){}try{window.__spDraw&&window.__spDraw()}catch(x){}try{refresh()}catch(x){}
   memR();try{toast(b.dataset.lotm?'✓ Added to that day\'s log':'✓ 打卡 · added to today\'s log')}catch(x){}});
- function text(){const R=rows();const c=k=>R.filter(e=>e.k===k).length;
-  let t=`冬日京阪 打卡回顾 · ${D.days[0].date} – ${D.days[D.days.length-1].date}\n📍 ${c('place')} 地方 · 🍜 ${c('food')} 美食 · 🛍️ ${c('shop')} 购物 · 🚆 ${c('trip')} 行程\n(时间 = 打卡时间，日本时间；≈ = 计划时间)\n`;
+ function text(){const RA=rows();const BO=RA.filter(e=>e.key[0]==='b');const R=RA.filter(e=>e.key[0]!=='b');const c=k=>R.filter(e=>e.k===k).length;
+  let t=`冬日京阪 打卡回顾 · ${D.days[0].date} – ${D.days[D.days.length-1].date}\n📍 ${c('place')} 地方 · 🍜 ${c('food')} 美食 · 🛍️ ${c('shop')+BO.length} 购物 · 🚆 ${c('trip')} 行程\n(时间 = 打卡时间，日本时间；≈ = 计划时间)\n`;
   for(const [iso,d] of [...D.days.map(d=>[d.iso,d]),['',null]]){const G=R.filter(e=>(e.day||'')===iso).sort((a,b)=>sortKey(a)-sortKey(b));if(!G.length)continue;
    t+=`\n${d?`Day ${D.days.indexOf(d)+1} · ${d.date}`:'其他 Other'}\n`;
    for(const e of G)t+=`${e.t?tkTime(e.t):(e.tm?'≈'+e.tm.replace('~',''):'--:--')}  ${e.ic||KIND[e.k][0]} ${e.n.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'')}${e.city?' ('+e.city+')':''}${e.note?' — '+e.note:''}\n`}
+  if(BO.length)t+=`\n🛍️ 已买 Bought (${BO.length})\n${BO.map(e=>'· '+e.n).join('\n')}\n`;
   const LO=leftOut();if(LO.length){t+=`\n😢 错过 Left out (${LO.length})\n`;for(const d of D.days){const G=LO.filter(e=>e.iso===d.iso);if(!G.length)continue;t+=`${d.date}: ${G.map(e=>e.n.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'')).join(' · ')}\n`}}
   return t}
  const showTxt=t=>{const a=$('memtxt');a.hidden=false;a.value=t;a.focus();a.select()};
