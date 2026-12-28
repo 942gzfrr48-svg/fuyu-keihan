@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!-- pwa:v1 -->
+<meta name="build" content="628dc78519e3">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#25306b">
@@ -1907,5 +1908,11 @@ addEventListener('hashchange',()=>{route();($('scroller')||window).scrollTo(0,0)
  window.addEventListener('appinstalled',done);
 })();
 </script>
+<script>(function(){var M=document.querySelector('meta[name=build]');if(!M)return;var B=M.content,busy=0;
+function show(){if(document.getElementById('updbar'))return;var d=document.createElement('button');d.id='updbar';d.type='button';d.textContent='✨ 新版本 New version · tap to update';
+d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:999;border:0;border-radius:99px;padding:11px 18px;background:#e0462f;color:#fff;font:800 15px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
+d.onclick=function(){location.reload()};document.body.appendChild(d)}
+function chk(){if(busy||document.hidden||!navigator.onLine)return;busy=1;fetch('./index.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==B)show()}).catch(function(){}).then(function(){busy=0})}
+document.addEventListener('visibilitychange',chk);addEventListener('focus',chk);setInterval(chk,180000);setTimeout(chk,3000)})();</script>
 </body>
 </html>

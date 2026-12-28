@@ -21,6 +21,16 @@ for v in private:
     assert v not in s, 'a private voucher value is still in the public copy'
 
 s = s.replace('<!-- pwa:v1 -->', '<!-- pwa:v1 -->\n<meta name="robots" content="noindex,nofollow">', 1)
+import hashlib
+build = hashlib.sha256(s.encode('utf-8')).hexdigest()[:12]
+s = s.replace('<!-- pwa:v1 -->', '<!-- pwa:v1 -->\n<meta name="build" content="%s">' % build, 1)
+upd = '''<script>(function(){var M=document.querySelector('meta[name=build]');if(!M)return;var B=M.content,busy=0;
+function show(){if(document.getElementById('updbar'))return;var d=document.createElement('button');d.id='updbar';d.type='button';d.textContent='\u2728 \u65b0\u7248\u672c New version \u00b7 tap to update';
+d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:999;border:0;border-radius:99px;padding:11px 18px;background:#e0462f;color:#fff;font:800 15px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
+d.onclick=function(){location.reload()};document.body.appendChild(d)}
+function chk(){if(busy||document.hidden||!navigator.onLine)return;busy=1;fetch('./index.html?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==B)show()}).catch(function(){}).then(function(){busy=0})}
+document.addEventListener('visibilitychange',chk);addEventListener('focus',chk);setInterval(chk,180000);setTimeout(chk,3000)})();</script>'''
+s = s.replace('</body>', upd + '\n</body>', 1) if '</body>' in s else s + upd
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 
 manifest = {
