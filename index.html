@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!-- pwa:v1 -->
-<meta name="build" content="628dc78519e3">
+<meta name="build" content="62ef46390938">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#25306b">
@@ -498,6 +498,20 @@ ul.buy .x{opacity:.55}
 .memi .mpa{min-height:34px;padding:0 12px;border-radius:99px;border:1px dashed var(--line);background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-left:6px}
 </style>
 
+<style id="ux7">
+.xfer{margin:10px 0 4px;background:var(--card);border-radius:16px;padding:10px 14px}
+.xfer summary{cursor:pointer;font-weight:900;font-size:15px;list-style:none}
+.xfer summary::-webkit-details-marker{display:none}
+.xfer summary::after{content:" ▾";color:var(--mute)}
+.xfer[open] summary::after{content:" ▴"}
+.xfer p{font-size:13.5px;line-height:1.5;color:var(--ink);opacity:.85;margin:8px 0}
+.xbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xbtn button{min-height:46px;border-radius:12px;border:0;background:var(--ind);color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.xbtn button+button{background:var(--bg);color:var(--ink);border:2px solid var(--ind)}
+.xst{font-size:13px;font-weight:800;color:light-dark(#2f8a57,#8fdcae)!important;opacity:1!important}
+#xtxt{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;padding:8px}
+</style>
+
 <main class="wrap">
 <section id="v-home">
  <div class="next" id="next"></div>
@@ -947,6 +961,12 @@ ul.buy .x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44
  <div id="memlist"></div>
  <div id="memleft"></div>
  <div class="memact"><button type="button" id="memshare">📤 导出 / 分享</button><button type="button" id="memcopy" style="background:var(--card);color:var(--ink)">📋 复制文字</button></div>
+ <details class="xfer" id="xfer"><summary>🔄 两个 App 同步 · Sync with the other app</summary>
+  <p>The home-screen app and the Claude trip app each keep their own 打卡, notes and photos. To combine them: tap <b>Send</b> in one app and save the file (Files or AirDrop), then tap <b>Load</b> in the other app and pick that file. Nothing is lost: both sides are merged, and you can do it the other way round too.</p>
+  <div class="xbtn"><button type="button" id="xsend">📤 Send my 打卡 &amp; photos</button><button type="button" id="xload">📥 Load from the other app</button></div>
+  <p class="xst" id="xst" role="status"></p>
+  <textarea id="xtxt" hidden rows="4" aria-label="Sync code"></textarea>
+ </details>
  <p style="color:var(--mute);font-size:13px;margin:8px 0 0">Saved in this phone's browser only. Export a copy after the trip so you keep it.</p>
  <textarea id="memtxt" hidden readonly aria-label="打卡回顾 text"></textarea>
 </section>
@@ -1863,6 +1883,41 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
  addEventListener('hashchange',()=>{if(location.hash==='#memories')memR()});
  if(location.hash==='#memories')memR();
  window.memR=memR}
+// 🔄 sync between the home-screen app and the Claude trip app: a file with every 打卡, note and photo, merged on load
+{const KEYS=['kx-stamp','kx-spot','kx-fdone','kx-kon','kx-buy','kx-buy-gone','kx-stt','kx-memlog','kx-auto','kx-ab','kx-todo'];
+ const st=t=>{const e=$('xst');if(e)e.textContent=t};
+ const openDB=n=>new Promise((ok,no)=>{try{const r=indexedDB.open(n,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+ const allOf=async n=>{try{const db=await openDB(n);return await new Promise(ok=>{const out={};const c=db.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else ok(out)};c.onerror=()=>ok(out)})}catch(e){return {}}};
+ const putAll=async(n,obj)=>{const ks=Object.keys(obj);if(!ks.length)return 0;const db=await openDB(n);return await new Promise(ok=>{const t=db.transaction('p','readwrite');const os=t.objectStore('p');for(const k of ks)os.put(obj[k],k);t.oncomplete=()=>ok(ks.length);t.onerror=()=>ok(0)})};
+ const stamp=()=>{const d=new Date();return d.toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).slice(0,16).replace(/[-: ]/g,'')};
+ $('xsend').addEventListener('click',async()=>{st('Packing…');const ls={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!=null)ls[k]=JSON.parse(v)}
+  const ph=await allOf('kx-photos'),bph=await allOf('kx-bphotos');const data={app:'fuyu-keihan',v:1,at:Date.now(),from:/github\.io$/.test(location.hostname)?'home-screen app':'Claude app',ls,ph,bph};
+  const txt=JSON.stringify(data);const name=`kx-sync-${stamp()}.json`;const n=Object.keys(ph).length+Object.keys(bph).length;
+  let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(framed&&window.claude&&typeof window.claude.use==='function'){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([txt])});st(`✓ Saved ${name} (${n} photos). Now open the home-screen app → 打卡回顾 → Sync → Load and pick it.`);return}}catch(e){if(e&&e.code==='declined'){st('');return}}}
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'冬日京阪 sync'});st(`✓ Sent ${name} (${n} photos). Now open the other app → 打卡回顾 → Sync → Load.`);return}}catch(e){if(e&&e.name==='AbortError'){st('');return}}
+  try{if(framed)throw new Error('framed');const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);st(`✓ Saved ${name} (${n} photos). Open the other app → 打卡回顾 → Sync → Load and pick it.`)}
+  catch(e){const lite=JSON.stringify({...data,ph:{},bph:{}});const ta=$('xtxt');ta.hidden=false;ta.value=lite;ta.select();st('Could not save a file here, so this is a sync code without photos: copy it, then paste it in the other app.')}});
+ const merge=async data=>{if(!data||data.app!=='fuyu-keihan'||!data.ls)throw new Error('not a sync file');const R=data.ls,G=k=>store.get(k,null);
+  const uni=k=>{const a=G(k)||[],b=R[k]||[];store.set(k,[...new Set([...a,...b])])};
+  const LA={stamp:G('kx-stamp')||[],spot:G('kx-spot')||[],fd:G('kx-fdone')||[],auto:new Set(G('kx-auto')||[])},RA={stamp:R['kx-stamp']||[],spot:R['kx-spot']||[],fd:R['kx-fdone']||[],auto:new Set(R['kx-auto']||[])};
+  const mine=X=>new Set([...X.stamp.map(x=>'p:'+x),...X.spot.map(x=>'s:'+x),...X.fd.map(x=>'f:'+x)].filter(k=>!X.auto.has(k)));
+  const own=new Set([...mine(LA),...mine(RA)]);
+  ['kx-stamp','kx-spot','kx-fdone','kx-kon','kx-buy-gone'].forEach(uni);
+  store.set('kx-auto',[...new Set([...LA.auto,...RA.auto])].filter(k=>!own.has(k)));
+  const t1=G('kx-stt')||{},t2=R['kx-stt']||{};for(const k in t2){const a=t1[k],b=t2[k];t1[k]=(a&&b)?Math.min(a,b):(a||b||0)}store.set('kx-stt',t1);
+  const m1=G('kx-memlog')||{},m2=R['kx-memlog']||{};for(const k in m2){const a=m1[k],b=m2[k];if(!a){m1[k]=b;continue}if(b.t&&(!a.t||b.t<a.t))a.t=b.t;if(!a.note&&b.note)a.note=b.note;else if(a.note&&b.note&&a.note!==b.note&&!a.note.includes(b.note))a.note=a.note+' / '+b.note}store.set('kx-memlog',m1);
+  const b1=G('kx-buy'),b2=R['kx-buy'];if(b2){const L=b1||b2.map(x=>({...x}));const gone=new Set(G('kx-buy-gone')||[]);const by=new Map(L.map(x=>[x&&x.id,x]));for(const x of b2){if(!x)continue;const y=by.get(x.id);if(y){if(x.got)y.got=true}else if(!gone.has(x.id))L.push(x)}store.set('kx-buy',L)}
+  const a1=G('kx-ab')||{},a2=R['kx-ab']||{};store.set('kx-ab',{...a2,...a1});
+  const d1=G('kx-todo')||{},d2=R['kx-todo']||{};store.set('kx-todo',{...d2,...d1});
+  const have=await allOf('kx-photos'),haveB=await allOf('kx-bphotos');const nP={},nB={};for(const k in (data.ph||{}))if(!(k in have))nP[k]=data.ph[k];for(const k in (data.bph||{}))if(!(k in haveB))nB[k]=data.bph[k];
+  const n1=await putAll('kx-photos',nP),n2=await putAll('kx-bphotos',nB);
+  return {photos:n1+n2,stamps:[...own].length}};
+ const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json,text/plain';inp.hidden=true;document.body.appendChild(inp);
+ $('xload').addEventListener('click',()=>{const ta=$('xtxt');if(!ta.hidden&&ta.value.trim().startsWith('{')){(async()=>{try{const r=await merge(JSON.parse(ta.value));st(`✓ Merged. Reloading…`);setTimeout(()=>location.reload(),700)}catch(e){st('That code did not work: '+e.message)}})();return}inp.value='';inp.click()});
+ inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];if(!f)return;st('Merging…');try{const r=await merge(JSON.parse(await f.text()));st(`✓ Merged: ${r.photos} new photos. Reloading…`);setTimeout(()=>location.reload(),900)}catch(e){st('Could not read that file: '+e.message)}});
+ $('xtxt').addEventListener('input',()=>{});}
+
 
 // interactive polish: petals when you 打卡, back-to-top button, light haptics
 {const burst=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<10;i++){const p=document.createElement('span');p.className='petal';p.textContent=i%3?'🌸':'❄️';const a=Math.random()*Math.PI*2,d=40+Math.random()*60;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-30)+'px');p.style.setProperty('--r',(Math.random()*360)+'deg');document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}};
