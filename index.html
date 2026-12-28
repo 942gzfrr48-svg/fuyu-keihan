@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!-- pwa:v1 -->
-<meta name="build" content="62ef46390938">
+<meta name="build" content="6eca1f11e8ef">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#25306b">
@@ -1894,7 +1894,6 @@ setTimeout(()=>{try{const days=Object.fromEntries(D.days.map(d=>[d.iso,d]));
   const ph=await allOf('kx-photos'),bph=await allOf('kx-bphotos');const data={app:'fuyu-keihan',v:1,at:Date.now(),from:/github\.io$/.test(location.hostname)?'home-screen app':'Claude app',ls,ph,bph};
   const txt=JSON.stringify(data);const name=`kx-sync-${stamp()}.json`;const n=Object.keys(ph).length+Object.keys(bph).length;
   let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
-  if(framed&&window.claude&&typeof window.claude.use==='function'){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([txt])});st(`✓ Saved ${name} (${n} photos). Now open the home-screen app → 打卡回顾 → Sync → Load and pick it.`);return}}catch(e){if(e&&e.code==='declined'){st('');return}}}
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'冬日京阪 sync'});st(`✓ Sent ${name} (${n} photos). Now open the other app → 打卡回顾 → Sync → Load.`);return}}catch(e){if(e&&e.name==='AbortError'){st('');return}}
   try{if(framed)throw new Error('framed');const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);st(`✓ Saved ${name} (${n} photos). Open the other app → 打卡回顾 → Sync → Load and pick it.`)}
   catch(e){const lite=JSON.stringify({...data,ph:{},bph:{}});const ta=$('xtxt');ta.hidden=false;ta.value=lite;ta.select();st('Could not save a file here, so this is a sync code without photos: copy it, then paste it in the other app.')}});
